@@ -225,7 +225,7 @@ async function handleUpdated() {
             {{ formatCurrency(account.balance || 0) }}
           </p>
         </div>
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400">
           <Icon name="lucide:wallet-cards" class="h-5 w-5" />
         </div>
       </div>
@@ -280,7 +280,7 @@ async function handleUpdated() {
     </div>
 
     <div v-if="status === 'pending'" class="empty-state">
-      <Icon name="line-md:loading-twotone-loop" class="mx-auto h-10 w-10 text-emerald-600" />
+      <Icon name="line-md:loading-twotone-loop" class="mx-auto h-10 w-10 text-primary-600" />
       <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">در حال دریافت تراکنش‌ها...</p>
     </div>
 
@@ -292,7 +292,7 @@ async function handleUpdated() {
       >
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 px-5 py-3.5">
           <div class="flex items-center gap-2.5">
-            <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+            <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-400">
               <Icon name="lucide:calendar" class="h-4 w-4" />
             </div>
             <span class="text-sm font-bold text-slate-900 dark:text-white">{{ group.label }}</span>

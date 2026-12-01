@@ -50,15 +50,15 @@ onUnmounted(() => {
     <div class="flex w-full max-w-7xl items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2 font-medium text-slate-400">
         <span class="relative flex h-2 w-2">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 will-change-[transform,opacity] transform-gpu"></span>
-          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75 will-change-[transform,opacity] transform-gpu"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-500"></span>
         </span>
         <span class="font-semibold text-slate-200">تهران، ایران</span>
       </div>
       <div class="flex min-w-0 items-center gap-2 sm:gap-3.5 text-xs">
         <span class="truncate text-slate-300 font-medium">{{ date || 'در حال دریافت...' }}</span>
         <span class="text-slate-700">|</span>
-        <time class="shrink-0 font-mono font-bold tracking-wider text-emerald-400 tabular-nums" dir="ltr">{{ time || '--:--:--' }}</time>
+        <time class="shrink-0 font-mono font-bold tracking-wider text-primary-400 tabular-nums" dir="ltr">{{ time || '--:--:--' }}</time>
       </div>
     </div>
   </div>

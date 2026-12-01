@@ -61,7 +61,7 @@ async function handleUpdated() {
   <div class="page-shell">
     <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">پول نقد فیزیکی</p>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">پول نقد فیزیکی</p>
         <h1 class="page-heading">کیف پول نقدی</h1>
         <p class="page-kicker">گردش اسکناس، وجوه دستی و تنظیم موجودی نقدی.</p>
       </div>
@@ -146,7 +146,7 @@ async function handleUpdated() {
     </div>
 
     <div v-if="status === 'pending'" class="empty-state">
-      <Icon name="line-md:loading-twotone-loop" class="mx-auto h-10 w-10 text-emerald-600" />
+      <Icon name="line-md:loading-twotone-loop" class="mx-auto h-10 w-10 text-primary-600" />
       <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">در حال دریافت تراکنش‌های نقدی...</p>
     </div>
 

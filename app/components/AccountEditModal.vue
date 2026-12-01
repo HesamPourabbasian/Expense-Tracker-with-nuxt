@@ -56,7 +56,7 @@ async function handleSubmit() {
     <div class="modal-panel max-w-lg">
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400">
             <Icon name="lucide:pencil" class="w-4 h-4" />
           </div>
           <div>
@@ -118,13 +118,13 @@ async function handleSubmit() {
               type="button"
               @click="selectIcon(icon.value)"
               class="p-2.5 rounded-xl border transition-all flex flex-col items-center gap-1.5 relative group text-center"
-              :class="form.icon === icon.value ? 'border-emerald-500 dark:border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 ring-2 ring-emerald-500/25 font-bold shadow-sm' : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'"
+              :class="form.icon === icon.value ? 'border-primary-500 dark:border-primary-500 bg-primary-50/80 dark:bg-primary-950/60 text-primary-800 dark:text-primary-200 ring-2 ring-primary-500/25 font-bold shadow-sm' : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'"
             >
               <div class="flex h-8 w-8 items-center justify-center rounded-lg p-0.5 group-hover:scale-110 transition-transform">
                 <Icon :name="icon.value" class="w-7 h-7 object-contain" />
               </div>
               <span class="text-[11px] truncate max-w-full font-medium">{{ icon.label }}</span>
-              <div v-if="form.icon === icon.value" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+              <div v-if="form.icon === icon.value" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-sm">
                 <Icon name="lucide:check" class="w-2.5 h-2.5 stroke-[3]" />
               </div>
             </button>

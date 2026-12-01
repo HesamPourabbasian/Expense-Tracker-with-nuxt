@@ -44,6 +44,7 @@ export default defineNuxtConfig({
         'lucide:gift',
         'lucide:sun',
         'lucide:moon',
+        'lucide:palette',
         'lucide:monitor',
         'lucide:laptop',
         'lucide:plus',
@@ -122,17 +123,17 @@ export default defineNuxtConfig({
           },
           colors: {
             primary: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-              950: '#022c22'
+              50: 'rgb(var(--primary-50) / <alpha-value>)',
+              100: 'rgb(var(--primary-100) / <alpha-value>)',
+              200: 'rgb(var(--primary-200) / <alpha-value>)',
+              300: 'rgb(var(--primary-300) / <alpha-value>)',
+              400: 'rgb(var(--primary-400) / <alpha-value>)',
+              500: 'rgb(var(--primary-500) / <alpha-value>)',
+              600: 'rgb(var(--primary-600) / <alpha-value>)',
+              700: 'rgb(var(--primary-700) / <alpha-value>)',
+              800: 'rgb(var(--primary-800) / <alpha-value>)',
+              900: 'rgb(var(--primary-900) / <alpha-value>)',
+              950: 'rgb(var(--primary-950) / <alpha-value>)'
             }
           },
           boxShadow: {
@@ -159,10 +160,10 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { dir: 'rtl', lang: 'fa' },
       title: 'خرج‌یار | مدیریت مالی شخصی',
-      meta: [{ name: 'theme-color', content: '#059669' }],
+      meta: [{ name: 'theme-color', content: '#2563eb' }],
       script: [
         {
-          innerHTML: `(function(){try{var stored=localStorage.getItem('expense_tracker_theme');var isDark=false;if(stored==='dark'){isDark=true;}else if(stored==='light'){isDark=false;}else{isDark=window.matchMedia('(prefers-color-scheme: dark)').matches;}if(isDark){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){}})();`,
+          innerHTML: `(function(){try{var stored=localStorage.getItem('expense_tracker_theme');var isDark=false;if(stored==='dark'){isDark=true;}else if(stored==='light'){isDark=false;}else{isDark=window.matchMedia('(prefers-color-scheme: dark)').matches;}if(isDark){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}var accent=localStorage.getItem('expense_tracker_accent')||'sapphire';document.documentElement.setAttribute('data-accent',accent);}catch(e){}})();`,
           type: 'text/javascript'
         }
       ]

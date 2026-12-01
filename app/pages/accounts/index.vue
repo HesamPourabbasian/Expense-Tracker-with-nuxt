@@ -67,7 +67,7 @@ async function handleUpdated() {
   <div class="page-shell">
     <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">مدیریت موجودی</p>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">مدیریت موجودی</p>
         <h1 class="page-heading">حساب‌های بانکی</h1>
         <p class="page-kicker">موجودی، گردش مالی و انتقال بین حساب‌ها را مدیریت کن.</p>
       </div>
@@ -98,7 +98,7 @@ async function handleUpdated() {
             {{ formatCurrency(totalBalance) }}
           </p>
         </div>
-        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 ring-1 ring-primary-500/20">
           <Icon name="lucide:landmark" class="h-6 w-6" />
         </div>
       </div>
@@ -107,7 +107,7 @@ async function handleUpdated() {
         <div>
           <p class="text-xs font-medium text-slate-500 dark:text-slate-400">تعداد حساب و تراکنش</p>
           <p class="mt-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
-            {{ accounts.length }} حساب · <span class="text-emerald-600 dark:text-emerald-400">{{ totalTransactionsCount }}</span> تراکنش
+            {{ accounts.length }} حساب · <span class="text-primary-600 dark:text-primary-400">{{ totalTransactionsCount }}</span> تراکنش
           </p>
         </div>
         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -128,11 +128,11 @@ async function handleUpdated() {
       >
         <div class="flex items-center justify-between mb-5">
           <div class="flex min-w-0 flex-1 items-center gap-3.5">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm p-2 group-hover:scale-105 group-hover:border-emerald-500/50 group-hover:shadow-md transition-all duration-200">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm p-2 group-hover:scale-105 group-hover:border-primary-500/50 group-hover:shadow-md transition-all duration-200">
               <Icon :name="account.icon" class="w-7 h-7 object-contain" />
             </div>
             <div class="min-w-0">
-              <h3 class="truncate font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{{ account.name }}</h3>
+              <h3 class="truncate font-bold text-slate-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">{{ account.name }}</h3>
               <p class="text-xs text-slate-400 font-medium">{{ account._count?.transactions || 0 }} تراکنش ثبت‌شده</p>
             </div>
           </div>
@@ -159,16 +159,16 @@ async function handleUpdated() {
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-xs font-medium text-slate-400">موجودی فعلی</p>
-                <span v-if="accountShare(account.balance || 0) > 0" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span v-if="accountShare(account.balance || 0) > 0" class="text-[11px] font-bold text-primary-600 dark:text-primary-400">
                   {{ accountShare(account.balance || 0) }}٪
                 </span>
               </div>
               <p class="money mt-1 max-w-full break-words text-xl font-extrabold" :class="(account.balance || 0) >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'">{{ formatCurrency(account.balance || 0) }}</p>
               <div v-if="totalPositiveBalance > 0" class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" :style="{ width: `${accountShare(account.balance || 0)}%` }" />
+                <div class="h-full rounded-full bg-primary-500 transition-all duration-300" :style="{ width: `${accountShare(account.balance || 0)}%` }" />
               </div>
             </div>
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-400 group-hover:bg-emerald-600 group-hover:text-white transition">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-400 group-hover:bg-primary-600 group-hover:text-white transition">
               <Icon name="lucide:arrow-up-left" class="h-4 w-4" />
             </div>
           </div>

@@ -30,13 +30,14 @@ async function handleLogin() {
 
 <template>
   <div class="relative flex min-h-[calc(100dvh-2.25rem)] items-center justify-center bg-slate-50 dark:bg-gradient-to-br dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-6">
-    <div class="absolute top-4 left-4 z-20">
+    <div class="absolute top-4 left-4 z-20 flex items-center gap-1.5">
+      <ColorThemePicker align="left" />
       <ThemeToggle />
     </div>
 
     <div class="relative z-10 w-full max-w-md">
       <div class="mb-8 text-center">
-        <div class="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-xl shadow-emerald-500/20 dark:shadow-emerald-950 ring-1 ring-white/20">
+        <div class="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary-600 to-primary-400 text-white shadow-xl shadow-primary-500/25 ring-1 ring-white/20">
           <Icon name="lucide:wallet-cards" class="h-8 w-8" />
         </div>
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">خرج‌یار</h1>
@@ -56,7 +57,7 @@ async function handleLogin() {
               type="text"
               autocomplete="username"
               autofocus
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-emerald-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-primary-500/20"
               placeholder="نام کاربری خود را وارد کنید"
             />
           </div>
@@ -69,7 +70,7 @@ async function handleLogin() {
               v-model="form.password"
               type="password"
               autocomplete="current-password"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-emerald-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-primary-500/20"
               placeholder="رمز عبور خود را وارد کنید"
             />
           </div>

@@ -97,7 +97,7 @@ async function handlePaid() {
   <div class="page-shell">
     <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700">تعهدات مالی</p>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">تعهدات مالی</p>
         <h1 class="page-heading">بدهی‌ها و طلب‌ها</h1>
         <p class="page-kicker">تعهدات باز، موعدها و مطالبات تسویه‌شده را دنبال کن.</p>
       </div>

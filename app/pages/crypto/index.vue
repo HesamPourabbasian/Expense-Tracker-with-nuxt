@@ -85,7 +85,7 @@ async function deleteTrade(id: number) {
   <div class="page-shell">
     <header class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700">دارایی‌های دیجیتال</p>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">دارایی‌های دیجیتال</p>
         <h1 class="page-heading">سبد رمزارز</h1>
         <p class="page-kicker">قیمت لحظه‌ای و ارزش دارایی‌ها بر اساس بازار ریالی ایران محاسبه می‌شود.</p>
       </div>
@@ -97,7 +97,7 @@ async function deleteTrade(id: number) {
 
     <!-- Top Summary Metrics -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="surface relative overflow-hidden border-slate-800 bg-gradient-to-br from-slate-950 via-[#07241c] to-slate-950 p-6 text-white shadow-xl shadow-emerald-950/20 sm:col-span-2 xl:col-span-1 ring-1 ring-white/10">
+      <div class="surface relative overflow-hidden border-slate-800 bg-gradient-to-br from-slate-950 via-[var(--hero-via)] to-slate-950 p-6 text-white shadow-xl shadow-primary-950/20 sm:col-span-2 xl:col-span-1 ring-1 ring-white/10">
         <div class="mb-7 flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-300">ارزش لحظه‌ای سبد</span>
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/30">

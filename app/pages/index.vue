@@ -77,7 +77,7 @@ async function handleTransferCreated() {
   <div class="page-shell">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">نمای کلی مالی</p>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">نمای کلی مالی</p>
         <h1 class="page-heading">سلام، امروز حسابت چطوره؟</h1>
         <p class="page-kicker">موجودی‌ها، جریان درآمد و هزینه‌ها را در یک نگاه رصد کن.</p>
       </div>
@@ -104,11 +104,11 @@ async function handleTransferCreated() {
     <!-- Quick Navigation Strip -->
     <section class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
       <NuxtLink to="/accounts" class="surface-interactive flex items-center gap-3 px-4 py-3 group">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400">
           <Icon name="lucide:landmark" class="h-4 w-4" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">حساب‌های بانکی</p>
+          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">حساب‌های بانکی</p>
           <p class="text-[11px] text-slate-400">{{ dashboard?.bankAccounts?.length || 0 }} حساب فعال</p>
         </div>
       </NuxtLink>
@@ -118,7 +118,7 @@ async function handleTransferCreated() {
           <Icon name="lucide:wallet" class="h-4 w-4" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">کیف پول نقدی</p>
+          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">کیف پول نقدی</p>
           <p class="text-[11px] text-slate-400">اسکناس و نقدینگی</p>
         </div>
       </NuxtLink>
@@ -128,7 +128,7 @@ async function handleTransferCreated() {
           <Icon name="lucide:hand-coins" class="h-4 w-4" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">بدهی و طلب‌ها</p>
+          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">بدهی و طلب‌ها</p>
           <p class="text-[11px] text-slate-400">پیگیری تعهدات</p>
         </div>
       </NuxtLink>
@@ -138,7 +138,7 @@ async function handleTransferCreated() {
           <Icon name="tabler:currency-bitcoin" class="h-4 w-4" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">سبد رمزارز</p>
+          <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">سبد رمزارز</p>
           <p class="text-[11px] text-slate-400">دارایی‌های دیجیتال</p>
         </div>
       </NuxtLink>
@@ -151,15 +151,15 @@ async function handleTransferCreated() {
     <template v-else-if="dashboard">
       <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <!-- Hero Total Assets Card -->
-        <div class="surface relative overflow-hidden border-slate-800 bg-gradient-to-br from-slate-950 via-[#07241c] to-slate-950 p-6 text-white shadow-xl shadow-emerald-950/15 sm:p-7 md:col-span-2 xl:col-span-1 ring-1 ring-white/10">
-          <div class="pointer-events-none absolute -left-12 -top-12 h-36 w-36 rounded-full bg-emerald-500/15 blur-2xl" />
-          <div class="pointer-events-none absolute -bottom-12 -right-10 h-32 w-32 rounded-full bg-teal-400/10 blur-2xl" />
+        <div class="surface relative overflow-hidden border-slate-800 bg-gradient-to-br from-slate-950 via-[var(--hero-via)] to-slate-950 p-6 text-white shadow-xl shadow-primary-950/20 sm:p-7 md:col-span-2 xl:col-span-1 ring-1 ring-white/10">
+          <div class="pointer-events-none absolute -left-12 -top-12 h-36 w-36 rounded-full bg-primary-500/20 blur-2xl" />
+          <div class="pointer-events-none absolute -bottom-12 -right-10 h-32 w-32 rounded-full bg-primary-400/15 blur-2xl" />
 
           <div class="relative z-10 flex h-full flex-col justify-between">
             <div>
               <div class="mb-5 flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-300">کل دارایی در دسترس</span>
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-500/20 text-primary-300 ring-1 ring-primary-400/30">
                   <Icon name="lucide:badge-dollar-sign" class="h-5 w-5" />
                 </div>
               </div>
@@ -168,13 +168,13 @@ async function handleTransferCreated() {
 
             <div class="mt-6 space-y-2.5 border-t border-white/10 pt-4">
               <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10 flex">
-                <div class="h-full bg-emerald-400 transition-all duration-300" :style="{ width: `${bankSharePercent}%` }" />
+                <div class="h-full bg-primary-400 transition-all duration-300" :style="{ width: `${bankSharePercent}%` }" />
                 <div class="h-full bg-teal-300 transition-all duration-300" :style="{ width: `${cashSharePercent}%` }" />
               </div>
               <div class="grid grid-cols-1 gap-1.5 text-xs font-medium text-slate-300 sm:grid-cols-2">
                 <span class="flex items-center justify-between sm:justify-start gap-1.5">
                   <span class="inline-flex items-center gap-1.5">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400" />
+                    <span class="h-2 w-2 rounded-full bg-primary-400" />
                     بانک:
                   </span>
                   <bdi class="money font-bold text-white">{{ formatCurrency(dashboard.totalBankBalance) }}</bdi>
@@ -331,7 +331,7 @@ async function handleTransferCreated() {
               <h2 class="font-extrabold text-slate-900 dark:text-white">حساب‌های بانکی</h2>
               <p class="mt-0.5 text-xs text-slate-400">موجودی فعلی و سهم هر حساب از دارایی بانکی</p>
             </div>
-            <NuxtLink to="/accounts" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition">مشاهده همه &larr;</NuxtLink>
+            <NuxtLink to="/accounts" class="text-xs font-bold text-primary-700 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition">مشاهده همه &larr;</NuxtLink>
           </div>
           <div v-if="dashboard.bankAccounts.length" class="divide-y divide-slate-100 dark:divide-slate-800/80">
             <NuxtLink
@@ -341,16 +341,16 @@ async function handleTransferCreated() {
               class="group grid grid-cols-[minmax(0,1fr)] gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4 transition"
             >
               <div class="flex min-w-0 items-center gap-3.5">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm p-1.5 group-hover:scale-105 group-hover:border-emerald-500/50 transition-all">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm p-1.5 group-hover:scale-105 group-hover:border-primary-500/50 transition-all">
                   <Icon :name="account.icon" class="h-6 w-6 object-contain" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="truncate text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{{ account.name }}</span>
+                    <span class="truncate text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">{{ account.name }}</span>
                     <span v-if="accountShare(account.balance) > 0" class="text-[11px] font-semibold text-slate-400 sm:hidden">{{ accountShare(account.balance) }}٪</span>
                   </div>
                   <div v-if="totalPositiveBank > 0" class="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <div class="h-full rounded-full bg-emerald-500/80 transition-all duration-300" :style="{ width: `${accountShare(account.balance)}%` }" />
+                    <div class="h-full rounded-full bg-primary-500/85 transition-all duration-300" :style="{ width: `${accountShare(account.balance)}%` }" />
                   </div>
                 </div>
               </div>
@@ -389,8 +389,8 @@ async function handleTransferCreated() {
           <!-- Open Debts Card -->
           <NuxtLink to="/debts" class="surface-interactive block p-6 group">
             <div class="mb-4 flex items-center justify-between">
-              <h2 class="font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">تعهدات و طلب‌ها</h2>
-              <Icon name="lucide:arrow-up-left" class="h-4 w-4 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition" />
+              <h2 class="font-extrabold text-slate-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-400 transition">تعهدات و طلب‌ها</h2>
+              <Icon name="lucide:arrow-up-left" class="h-4 w-4 text-slate-400 group-hover:text-primary-700 dark:group-hover:text-primary-400 transition" />
             </div>
             <div class="space-y-2.5 text-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2.5 border border-amber-200/60 dark:border-amber-800/40">
