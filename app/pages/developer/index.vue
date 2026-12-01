@@ -46,7 +46,7 @@ const techStack = [
   { name: 'Tailwind CSS', detail: 'طراحی پورتال کلاسیک با پشتیبانی از حالت تیره' },
   { name: 'Prisma ORM 7 & PostgreSQL', detail: 'پایگاه‌داده رابطه‌ای با تراکنش‌های اتمیک' },
   { name: 'Argon2 & Signed Cookies', detail: 'احراز هویت امن و نشست رمزنگاری‌شده' },
-  { name: 'TGJU & Wallex APIs', detail: 'دریافت نرخ لحظه‌ای ارز، طلا، سکه و رمزارز' }
+  { name: 'TGJU Live API', detail: 'دریافت یکپارچه نرخ لحظه‌ای ارز، طلا، سکه و رمزارز' }
 ]
 
 async function copyValue(text: string, label: string) {

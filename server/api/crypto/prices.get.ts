@@ -1,20 +1,6 @@
-const marketSymbols: Record<string, string> = {
-  BTC: 'BTCTMN',
-  USDT: 'USDTTMN',
-  ETH: 'ETHTMN',
-  SOL: 'SOLTMN',
-  LTC: 'LTCTMN',
-  DOGE: 'DOGETMN'
-}
+import { fetchTgjuCurrent, resolveTgjuCryptos } from '~~/server/utils/tgju'
 
-interface WallexResponse {
-  success: boolean
-  result?: {
-    symbols?: Record<string, {
-      stats?: { lastPrice?: string; '24h_ch'?: number }
-    }>
-  }
-}
+const PORTFOLIO_SYMBOLS = new Set(['BTC', 'USDT', 'ETH', 'SOL', 'LTC', 'DOGE'])
 
 interface PriceResponse {
   prices: Record<string, { price: number; change24h: number }>
@@ -31,26 +17,22 @@ export default defineEventHandler(async () => {
   if (cache && Date.now() < cacheExpiresAt) return cache
 
   try {
-    const response = await $fetch<WallexResponse>('https://api.wallex.ir/v1/markets', {
-      timeout: 8000,
-      retry: 1
-    })
-    if (!response.success || !response.result?.symbols) throw new Error('Invalid Wallex response')
+    const tgjuData = await fetchTgjuCurrent()
+    if (!tgjuData) throw new Error('Invalid TGJU response')
 
+    const resolved = resolveTgjuCryptos(tgjuData)
     const prices: PriceResponse['prices'] = {}
-    for (const [symbol, marketSymbol] of Object.entries(marketSymbols)) {
-      const stats = response.result.symbols[marketSymbol]?.stats
-      const tomanPrice = Number(stats?.lastPrice)
-      if (Number.isFinite(tomanPrice) && tomanPrice > 0) {
-        prices[symbol] = {
-          price: tomanPrice * 10,
-          change24h: Number(stats?.['24h_ch']) || 0
+    for (const item of resolved) {
+      if (PORTFOLIO_SYMBOLS.has(item.symbol)) {
+        prices[item.symbol] = {
+          price: item.price,
+          change24h: item.signedChange24h
         }
       }
     }
 
     if (!Object.keys(prices).length) throw new Error('No market prices returned')
-    cache = { prices, unit: 'IRR', source: 'Wallex', updatedAt: new Date().toISOString(), stale: false }
+    cache = { prices, unit: 'IRR', source: 'TGJU', updatedAt: new Date().toISOString(), stale: false }
     cacheExpiresAt = Date.now() + 60_000
     return cache
   } catch {
