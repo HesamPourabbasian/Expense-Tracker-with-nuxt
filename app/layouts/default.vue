@@ -47,7 +47,6 @@ function isActive(path: string) {
       <!-- Classic Accordion Menu Header -->
       <div class="flex items-center justify-between border-b border-[#7aa2d4]/40 bg-[#274f86] dark:bg-[#0f1e35] px-3.5 py-2">
         <span class="text-xs font-bold text-white">منوی سامانه</span>
-        <span class="text-[10px] font-semibold text-[#cde0f7]">نسخه کلاسیک</span>
       </div>
 
       <!-- Classic Bordered Stacked Menu Items -->
