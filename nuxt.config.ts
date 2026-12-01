@@ -160,8 +160,7 @@ export default defineNuxtConfig({
       htmlAttrs: { dir: 'rtl', lang: 'fa' },
       title: 'خرج‌یار | مدیریت مالی شخصی',
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'shortcut icon', href: '/favicon.ico' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=2' }
       ],
       meta: [{ name: 'theme-color', content: '#2d5c9a' }],
       script: [
