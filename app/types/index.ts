@@ -147,3 +147,33 @@ export interface MarketPricesResponse {
   updatedAt: string
   stale: boolean
 }
+
+export interface MarketOverviewItem {
+  id: string
+  name: string
+  symbol: string
+  category: 'currency' | 'coin' | 'gold' | 'crypto'
+  unit: 'IRR' | 'USD'
+  price: number
+  high?: number
+  low?: number
+  change24h: number
+  trend: 'up' | 'down' | 'neutral'
+  usdApprox?: number
+  icon: string
+}
+
+export interface MarketOverviewResponse {
+  currencies: MarketOverviewItem[]
+  goldAndCoins: MarketOverviewItem[]
+  cryptos: MarketOverviewItem[]
+  updatedAt: string
+  sources: {
+    fiatGold: string
+    crypto: string
+  }
+  stale: {
+    fiatGold: boolean
+    crypto: boolean
+  }
+}

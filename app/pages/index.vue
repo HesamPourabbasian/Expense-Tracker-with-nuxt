@@ -221,15 +221,20 @@ async function handleTransferCreated() {
             <span>نرخ زنده ارز و طلا (ریال ایران)</span>
             <span v-if="marketUpdatedTime" class="text-[11px] font-normal text-[#d7e6f9]">· ساعت {{ marketUpdatedTime }}</span>
           </div>
-          <button
-            @click="refreshMarket()"
-            :disabled="marketStatus === 'pending'"
-            class="inline-flex items-center gap-1 rounded-[3px] border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20 transition"
-            title="به‌روزرسانی قیمت‌ها"
-          >
-            <Icon name="lucide:refresh-cw" class="w-3 h-3" :class="marketStatus === 'pending' ? 'animate-spin' : ''" />
-            بروزرسانی
-          </button>
+          <div class="flex items-center gap-2">
+            <NuxtLink to="/markets" class="text-[11px] font-bold text-amber-200 hover:underline">
+              تابلوی کامل بازار &larr;
+            </NuxtLink>
+            <button
+              @click="refreshMarket()"
+              :disabled="marketStatus === 'pending'"
+              class="inline-flex items-center gap-1 rounded-[3px] border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20 transition"
+              title="به‌روزرسانی قیمت‌ها"
+            >
+              <Icon name="lucide:refresh-cw" class="w-3 h-3" :class="marketStatus === 'pending' ? 'animate-spin' : ''" />
+              بروزرسانی
+            </button>
+          </div>
         </div>
 
         <div v-if="marketStatus === 'pending' && !marketData" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4">
