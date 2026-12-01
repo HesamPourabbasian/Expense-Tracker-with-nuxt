@@ -11,13 +11,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const { type, amount, description, date } = body
+  const isBalanceAdjustment = transaction.type === 'balance'
 
-  if (type && !['income', 'expense'].includes(type)) {
+  if (isBalanceAdjustment) {
+    if (type && type !== 'balance') {
+      throw createError({ statusCode: 400, statusMessage: 'Balance adjustment type cannot be changed' })
+    }
+  } else if (type && !['income', 'expense'].includes(type)) {
     throw createError({ statusCode: 400, statusMessage: 'Type must be income or expense' })
   }
 
-  if (amount !== undefined && (typeof amount !== 'number' || amount <= 0)) {
-    throw createError({ statusCode: 400, statusMessage: 'Amount must be a positive number' })
+  if (amount !== undefined && (typeof amount !== 'number' || !Number.isFinite(amount) || (!isBalanceAdjustment && amount <= 0))) {
+    throw createError({ statusCode: 400, statusMessage: isBalanceAdjustment ? 'Amount must be a valid number' : 'Amount must be a positive number' })
   }
 
   return await prisma.$transaction(async (tx) => {
@@ -25,7 +30,7 @@ export default defineEventHandler(async (event) => {
       where: { id },
       data: {
         ...(type && { type }),
-        ...(amount && { amount }),
+        ...(amount !== undefined && { amount }),
         ...(description !== undefined && { description: description || null }),
         ...(date && { date: new Date(date) })
       }
