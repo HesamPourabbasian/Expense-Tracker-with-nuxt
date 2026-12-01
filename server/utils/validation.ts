@@ -1,5 +1,28 @@
 const MAX_MONETARY_AMOUNT = 1e15
 const ICON_NAME_RE = /^[a-z0-9-]+:[a-z0-9-]+$/
+const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/
+
+export function parseUsername(raw: unknown): string {
+  const username = typeof raw === 'string' ? raw.trim() : ''
+  if (!USERNAME_RE.test(username)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'نام کاربری باید ۳ تا ۳۲ کاراکتر و شامل حروف انگلیسی، اعداد یا _ . - باشد'
+    })
+  }
+  return username
+}
+
+export function parsePassword(raw: unknown, label = 'رمز عبور'): string {
+  const password = typeof raw === 'string' ? raw : ''
+  if (password.length < 8 || password.length > 200) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} باید بین ۸ تا ۲۰۰ کاراکتر باشد`
+    })
+  }
+  return password
+}
 
 export function parsePositiveIntId(raw: unknown, errorMessage = 'شناسه نامعتبر است'): number {
   const value = typeof raw === 'number' ? raw : Number(raw)

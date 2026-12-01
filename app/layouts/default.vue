@@ -16,6 +16,7 @@ const navItems = [
   { to: '/crypto', label: 'سبد دارایی رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' },
   { to: '/markets', label: 'قیمت ارز، سکه و طلا', mobileLabel: 'بازار', icon: 'lucide:trending-up' },
   { to: '/calendar', label: 'تقویم شمسی و رویدادها', mobileLabel: 'تقویم', icon: 'lucide:calendar-days' },
+  { to: '/profile', label: 'پروفایل کاربری', mobileLabel: 'پروفایل', icon: 'lucide:user-cog' },
   { to: '/developer', label: 'درباره برنامه‌نویس', mobileLabel: 'برنامه‌نویس', icon: 'lucide:code' }
 ]
 
@@ -80,15 +81,15 @@ function isActive(path: string) {
       <div class="border-t border-[#7aa2d4]/40 bg-[#244878] dark:bg-[#0b1526] p-3">
         <ClientOnly>
           <div class="flex items-center justify-between gap-2 rounded-[3px] border border-[#5e8ac2]/50 dark:border-slate-700 bg-[#1c3960] dark:bg-slate-900 p-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <NuxtLink to="/profile" class="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition">
               <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#7aa2d4]/50 bg-[#2c5a97] text-xs font-extrabold text-[#ffd56b]">
                 {{ user?.username ? user.username.slice(0, 1).toUpperCase() : 'U' }}
               </div>
               <div class="min-w-0">
                 <span class="block truncate text-xs font-bold text-white">{{ user?.username || 'کاربر' }}</span>
-                <p class="text-[10px] text-[#bdd5f2]">کاربر فعال</p>
+                <p class="text-[10px] text-[#bdd5f2]">پروفایل کاربری</p>
               </div>
-            </div>
+            </NuxtLink>
             <div class="flex items-center gap-1 shrink-0">
               <ThemeToggle tone="dark" />
               <button @click="logout" class="icon-button h-8 w-8 text-[#d7e6f9] hover:bg-rose-600 hover:text-white hover:border-rose-700" title="خروج از سامانه">
