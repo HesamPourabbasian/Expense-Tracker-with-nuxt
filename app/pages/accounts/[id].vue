@@ -213,6 +213,7 @@ async function handleUpdated() {
        <button @click="setFilter('income')" :class="filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">درآمد</button>
        <button @click="setFilter('expense')" :class="filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">هزینه</button>
        <button @click="setFilter('transfer')" :class="filterType === 'transfer' ? 'bg-indigo-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">انتقال</button>
+       <button @click="setFilter('balance')" :class="filterType === 'balance' ? 'bg-sky-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">موجودی</button>
        <button @click="setFilter('unnecessary')" class="flex items-center gap-1.5" :class="filterType === 'unnecessary' ? 'bg-amber-500 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
          <Icon name="bx:bxs-star" class="h-4 w-4" :class="filterType === 'unnecessary' ? 'text-white' : 'text-amber-500'" />
          قابل پس‌انداز
@@ -259,7 +260,7 @@ async function handleUpdated() {
             v-for="t in group.transactions"
             :key="t.id"
             class="transaction-row flex items-center justify-between gap-3 p-4 sm:p-5 transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-            :class="t.isUnnecessary ? 'bg-amber-50/25 dark:bg-amber-950/15' : (t.type === 'transfer' ? 'bg-indigo-50/15 dark:bg-indigo-950/15' : '')"
+            :class="t.isUnnecessary ? 'bg-amber-50/25 dark:bg-amber-950/15' : (t.type === 'transfer' ? 'bg-indigo-50/15 dark:bg-indigo-950/15' : (t.type === 'balance' ? 'bg-sky-50/25 dark:bg-sky-950/15' : ''))"
           >
             <div class="transaction-details flex min-w-0 items-center gap-3.5">
               <!-- Transaction Icon -->
@@ -267,13 +268,20 @@ async function handleUpdated() {
                 class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition"
                 :class="t.type === 'transfer'
                   ? (isOutgoingTransfer(t) ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 ring-1 ring-teal-500/20')
-                  : (t.type === 'income' 
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20' 
-                    : (t.isUnnecessary ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20'))"
+                  : (t.type === 'balance'
+                    ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/20'
+                    : (t.type === 'income' 
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20' 
+                      : (t.isUnnecessary ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20')))"
               >
                 <Icon
                   v-if="t.type === 'transfer'"
                   :name="isOutgoingTransfer(t) ? 'lucide:arrow-up-right' : 'lucide:arrow-down-left'"
+                  class="h-5 w-5"
+                />
+                <Icon
+                  v-else-if="t.type === 'balance'"
+                  name="lucide:coins"
                   class="h-5 w-5"
                 />
                 <Icon
@@ -291,6 +299,9 @@ async function handleUpdated() {
                     <template v-if="t.type === 'transfer'">
                       {{ t.description || (isOutgoingTransfer(t) ? `انتقال به ${t.destinationAccount?.name || 'حساب مقصد'}` : `دریافت از ${t.sourceAccount?.name || 'حساب مبدأ'}`) }}
                     </template>
+                    <template v-else-if="t.type === 'balance'">
+                      {{ t.description || 'تنظیم موجودی' }}
+                    </template>
                     <template v-else>
                       {{ t.description || (t.type === 'income' ? 'درآمد' : 'هزینه') }}
                     </template>
@@ -303,6 +314,15 @@ async function handleUpdated() {
                   >
                     <Icon name="lucide:arrow-left-right" class="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                     انتقال وجه
+                  </span>
+
+                  <!-- Balance Adjustment Badge -->
+                  <span
+                    v-if="t.type === 'balance'"
+                    class="inline-flex items-center gap-1 rounded-md bg-sky-100 dark:bg-sky-950/60 px-2 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/50"
+                  >
+                    <Icon name="lucide:coins" class="h-3 w-3 text-sky-600 dark:text-sky-400" />
+                    تنظیم موجودی
                   </span>
 
                   <!-- Unnecessary Expense Badge -->
@@ -340,9 +360,16 @@ async function handleUpdated() {
                 class="money whitespace-nowrap text-sm sm:text-base font-extrabold"
                 :class="t.type === 'transfer'
                   ? (isOutgoingTransfer(t) ? 'text-slate-800 dark:text-slate-200' : 'text-teal-600 dark:text-teal-400')
-                  : (t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : (t.isUnnecessary ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'))"
+                  : (t.type === 'balance'
+                    ? (t.amount > 0 ? 'text-emerald-600 dark:text-emerald-400' : (t.amount < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400'))
+                    : (t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : (t.isUnnecessary ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')))"
               >
-                {{ t.type === 'transfer' ? (isOutgoingTransfer(t) ? '-' : '+') : (t.type === 'income' ? '+' : '-') }} {{ formatCurrency(t.amount) }}
+                <template v-if="t.type === 'balance'">
+                  {{ t.amount > 0 ? '+' : (t.amount < 0 ? '-' : '') }} {{ formatCurrency(Math.abs(t.amount)) }}
+                </template>
+                <template v-else>
+                  {{ t.type === 'transfer' ? (isOutgoingTransfer(t) ? '-' : '+') : (t.type === 'income' ? '+' : '-') }} {{ formatCurrency(t.amount) }}
+                </template>
               </p>
               <div class="flex items-center gap-1">
                 <button
@@ -392,6 +419,7 @@ async function handleUpdated() {
     <TransactionModal
       v-if="showTransactionModal"
       :account-id="accountId"
+      :current-balance="account.balance || 0"
       @close="showTransactionModal = false"
       @created="handleCreated"
     />

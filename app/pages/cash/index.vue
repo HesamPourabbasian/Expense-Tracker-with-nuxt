@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CashTransaction } from '~/types'
+import { calculateCashBalance } from '#shared/utils/balance'
 
 const { toJalali, getPersianDayName, formatCurrency } = useFormat()
 const toast = useToast()
@@ -16,9 +17,7 @@ const transactions = computed(() => filterType.value
 
 const balance = computed(() => {
   if (!allTransactions.value) return 0
-  return allTransactions.value.reduce((acc, t) => {
-    return acc + (t.type === 'income' ? t.amount : -t.amount)
-  }, 0)
+  return calculateCashBalance(allTransactions.value)
 })
 
 async function deleteTransaction(id: number) {
@@ -78,6 +77,10 @@ async function handleUpdated() {
         @click="filterType = 'expense'"
         :class="filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
       >هزینه</button>
+      <button
+        @click="filterType = 'balance'"
+        :class="filterType === 'balance' ? 'bg-sky-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+      >موجودی</button>
     </div>
 
     <div v-if="status === 'pending'" class="empty-state">
@@ -91,19 +94,33 @@ async function handleUpdated() {
         v-for="t in transactions"
         :key="t.id"
         class="transaction-row flex items-center justify-between gap-3 p-4 sm:p-5 transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+        :class="t.type === 'balance' ? 'bg-sky-50/25 dark:bg-sky-950/15' : ''"
       >
         <div class="transaction-details flex min-w-0 items-center gap-3.5">
           <div
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition"
-            :class="t.type === 'income' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20'"
+            :class="t.type === 'balance'
+              ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/20'
+              : (t.type === 'income' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20')"
           >
             <Icon
-              :name="t.type === 'income' ? 'lucide:arrow-down-left' : 'lucide:arrow-up-right'"
+              :name="t.type === 'balance' ? 'lucide:coins' : (t.type === 'income' ? 'lucide:arrow-down-left' : 'lucide:arrow-up-right')"
               class="h-5 w-5"
             />
           </div>
           <div class="min-w-0">
-            <p class="break-words text-sm font-bold text-slate-900 dark:text-white">{{ t.description || (t.type === 'income' ? 'درآمد نقدی' : 'هزینه نقدی') }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="break-words text-sm font-bold text-slate-900 dark:text-white">
+                {{ t.description || (t.type === 'balance' ? 'تنظیم موجودی' : (t.type === 'income' ? 'درآمد نقدی' : 'هزینه نقدی')) }}
+              </p>
+              <span
+                v-if="t.type === 'balance'"
+                class="inline-flex items-center gap-1 rounded-md bg-sky-100 dark:bg-sky-950/60 px-2 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/50"
+              >
+                <Icon name="lucide:coins" class="h-3 w-3 text-sky-600 dark:text-sky-400" />
+                تنظیم موجودی
+              </span>
+            </div>
             <p class="text-xs text-slate-400 dark:text-slate-400 font-medium mt-0.5">
               <span class="font-semibold text-slate-700 dark:text-slate-300">{{ getPersianDayName(t.date) }}،</span>
               {{ toJalali(t.date) }}
@@ -111,8 +128,18 @@ async function handleUpdated() {
           </div>
         </div>
         <div class="transaction-actions flex items-center gap-3">
-          <p class="money whitespace-nowrap text-sm sm:text-base font-extrabold" :class="t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
-            {{ t.type === 'income' ? '+' : '-' }} {{ formatCurrency(t.amount) }}
+          <p
+            class="money whitespace-nowrap text-sm sm:text-base font-extrabold"
+            :class="t.type === 'balance'
+              ? (t.amount > 0 ? 'text-emerald-600 dark:text-emerald-400' : (t.amount < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400'))
+              : (t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')"
+          >
+            <template v-if="t.type === 'balance'">
+              {{ t.amount > 0 ? '+' : (t.amount < 0 ? '-' : '') }} {{ formatCurrency(Math.abs(t.amount)) }}
+            </template>
+            <template v-else>
+              {{ t.type === 'income' ? '+' : '-' }} {{ formatCurrency(t.amount) }}
+            </template>
           </p>
           <div class="flex items-center gap-1">
             <button @click="editTransaction = t" class="icon-button h-9 w-9 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" title="ویرایش">
@@ -134,7 +161,7 @@ async function handleUpdated() {
       <p class="mt-1 text-xs text-slate-400">گردش پول نقد و اسکناس‌های خود را اینجا ثبت کن.</p>
     </div>
 
-    <CashTransactionModal v-if="showTransactionModal" @close="showTransactionModal = false" @created="handleCreated" />
+    <CashTransactionModal v-if="showTransactionModal" :current-balance="balance" @close="showTransactionModal = false" @created="handleCreated" />
     <CashTransactionEditModal v-if="editTransaction" :transaction="editTransaction" @close="editTransaction = null" @updated="handleUpdated" />
   </div>
 </template>
