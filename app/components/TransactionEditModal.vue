@@ -7,9 +7,12 @@ const emit = defineEmits(['close', 'updated'])
 const { formatCurrency, getPersianDayName } = useFormat()
 onKeyStroke('Escape', () => emit('close'))
 
+const isBalanceAdjustment = computed(() => props.transaction.type === 'balance')
+
 const form = reactive({
-  type: props.transaction.type as 'income' | 'expense',
-  amount: props.transaction.amount,
+  type: props.transaction.type as 'income' | 'expense' | 'balance',
+  adjustmentSign: (props.transaction.amount < 0 ? 'sub' : 'add') as 'add' | 'sub',
+  amount: Math.abs(props.transaction.amount),
   description: props.transaction.description || '',
   date: moment(props.transaction.date).format('jYYYY/jMM/jDD'),
   isUnnecessary: Boolean(props.transaction.isUnnecessary)
@@ -18,13 +21,22 @@ const form = reactive({
 const error = ref('')
 const loading = ref(false)
 
+const hasValidAmount = computed(() =>
+  typeof form.amount === 'number' &&
+  !Number.isNaN(form.amount) &&
+  (isBalanceAdjustment.value ? form.amount >= 0 : form.amount > 0)
+)
+
 async function handleSubmit() {
-  if (!form.amount || form.amount <= 0) {
+  if (!hasValidAmount.value) {
     error.value = 'مبلغ را وارد کنید'
     return
   }
 
   const gregorianDate = moment(form.date, 'jYYYY/jMM/jDD').toDate()
+  const finalAmount = isBalanceAdjustment.value
+    ? (form.adjustmentSign === 'sub' ? -form.amount : form.amount)
+    : form.amount
 
   loading.value = true
   try {
@@ -32,7 +44,7 @@ async function handleSubmit() {
       method: 'PATCH',
       body: {
         type: form.type,
-        amount: form.amount,
+        amount: finalAmount,
         description: form.description || null,
         date: gregorianDate.toISOString(),
         isUnnecessary: form.type === 'expense' ? form.isUnnecessary : false
@@ -62,7 +74,22 @@ async function handleSubmit() {
           {{ error }}
         </div>
 
-        <div class="grid grid-cols-2 p-1 gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800">
+        <div v-if="isBalanceAdjustment" class="grid grid-cols-2 p-1 gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800">
+          <button
+            type="button"
+            @click="form.adjustmentSign = 'add'"
+            class="py-2 text-xs font-bold rounded-lg transition-all"
+            :class="form.adjustmentSign === 'add' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+          >افزایش موجودی (+)</button>
+          <button
+            type="button"
+            @click="form.adjustmentSign = 'sub'"
+            class="py-2 text-xs font-bold rounded-lg transition-all"
+            :class="form.adjustmentSign === 'sub' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+          >کاهش موجودی (-)</button>
+        </div>
+
+        <div v-else class="grid grid-cols-2 p-1 gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800">
           <button
             type="button"
             @click="form.type = 'income'"
@@ -79,17 +106,19 @@ async function handleSubmit() {
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">مبلغ (تومان)</label>
-            <span v-if="form.amount > 0" class="money text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              {{ isBalanceAdjustment ? 'مقدار تعدیل موجودی (ریال)' : 'مبلغ (ریال)' }}
+            </label>
+            <span v-if="hasValidAmount" class="money text-xs font-bold text-emerald-700 dark:text-emerald-400">
               {{ formatCurrency(form.amount) }}
             </span>
           </div>
           <input
             v-model.number="form.amount"
             type="number"
-            min="1"
+            :min="isBalanceAdjustment ? 0 : 1"
             class="form-control font-bold"
-            placeholder="مبلغ به تومان"
+            placeholder="مبلغ به ریال"
           />
         </div>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import moment from 'jalali-moment'
 
-const props = defineProps<{ accountId: string }>()
+const props = defineProps<{ accountId: string; currentBalance?: number }>()
 const emit = defineEmits(['close', 'created'])
 
 const { formatCurrency, getPersianDayName } = useFormat()
@@ -9,7 +9,7 @@ const { formatCurrency, getPersianDayName } = useFormat()
 onKeyStroke('Escape', () => emit('close'))
 
 const form = reactive({
-  type: 'expense' as 'income' | 'expense',
+  type: 'expense' as 'income' | 'expense' | 'balance',
   amount: 0,
   description: '',
   date: moment().format('jYYYY/jMM/jDD'),
@@ -19,9 +19,21 @@ const form = reactive({
 const error = ref('')
 const loading = ref(false)
 
+const isBalanceMode = computed(() => form.type === 'balance')
+const hasValidAmount = computed(() =>
+  typeof form.amount === 'number' &&
+  !Number.isNaN(form.amount) &&
+  (isBalanceMode.value ? form.amount >= 0 : form.amount > 0)
+)
+const balanceDelta = computed(() => {
+  if (props.currentBalance === undefined) return 0
+  const target = typeof form.amount === 'number' && !Number.isNaN(form.amount) ? form.amount : 0
+  return target - props.currentBalance
+})
+
 async function handleSubmit() {
-  if (!form.amount || form.amount <= 0) {
-    error.value = 'مبلغ را وارد کنید'
+  if (!hasValidAmount.value) {
+    error.value = isBalanceMode.value ? 'موجودی معتبر را وارد کنید' : 'مبلغ را وارد کنید'
     return
   }
   if (!form.date) {
@@ -68,7 +80,7 @@ async function handleSubmit() {
           {{ error }}
         </div>
 
-        <div class="grid grid-cols-2 p-1 gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800">
+        <div class="grid grid-cols-3 p-1 gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800">
           <button
             type="button"
             @click="form.type = 'income'"
@@ -81,22 +93,44 @@ async function handleSubmit() {
             class="py-2 text-xs font-bold rounded-lg transition-all"
             :class="form.type === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
           >هزینه (-)</button>
+          <button
+            type="button"
+            @click="form.type = 'balance'"
+            class="py-2 text-xs font-bold rounded-lg transition-all"
+            :class="form.type === 'balance' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+          >موجودی</button>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">مبلغ (تومان)</label>
-            <span v-if="form.amount > 0" class="money text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              {{ isBalanceMode ? 'موجودی کل جدید (ریال)' : 'مبلغ (ریال)' }}
+            </label>
+            <span v-if="hasValidAmount" class="money text-xs font-bold text-emerald-700 dark:text-emerald-400">
               {{ formatCurrency(form.amount) }}
             </span>
           </div>
           <input
             v-model.number="form.amount"
             type="number"
-            min="1"
+            :min="isBalanceMode ? 0 : 1"
             class="form-control font-bold"
-            placeholder="مبلغ به تومان"
+            :placeholder="isBalanceMode ? 'موجودی کل حساب به ریال' : 'مبلغ به ریال'"
           />
+          <div
+            v-if="isBalanceMode && currentBalance !== undefined"
+            class="mt-2 flex items-center justify-between rounded-xl border border-sky-200/80 dark:border-sky-800/60 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2 text-[11px] font-bold"
+          >
+            <span class="text-slate-600 dark:text-slate-300">
+              موجودی فعلی: <bdi class="money">{{ formatCurrency(currentBalance) }}</bdi>
+            </span>
+            <span
+              class="money"
+              :class="balanceDelta > 0 ? 'text-emerald-600 dark:text-emerald-400' : (balanceDelta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400')"
+            >
+              تغییر: {{ balanceDelta > 0 ? '+' : (balanceDelta < 0 ? '-' : '') }}{{ formatCurrency(Math.abs(balanceDelta)) }}
+            </span>
+          </div>
         </div>
 
         <div>
@@ -145,7 +179,7 @@ async function handleSubmit() {
           class="primary-button w-full mt-2"
         >
           <span v-if="loading">در حال ذخیره...</span>
-          <span v-else>ذخیره تراکنش</span>
+          <span v-else>{{ isBalanceMode ? 'ثبت موجودی' : 'ذخیره تراکنش' }}</span>
         </button>
       </form>
     </div>
