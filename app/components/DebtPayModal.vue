@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BankAccountWithBalance, CashTransaction, Debt } from '~/types'
+import { calculateCashBalance } from '#shared/utils/balance'
 import moment from 'jalali-moment'
 
 const props = defineProps<{
@@ -16,9 +17,7 @@ const { data: cashTransactions } = await useFetch<CashTransaction[]>('/api/cash/
 
 const cashBalance = computed(() => {
   if (!cashTransactions.value) return 0
-  return cashTransactions.value.reduce((acc, t) => {
-    return acc + (t.type === 'income' ? t.amount : -t.amount)
-  }, 0)
+  return calculateCashBalance(cashTransactions.value)
 })
 
 const paymentMethod = ref<'bank' | 'cash'>('bank')

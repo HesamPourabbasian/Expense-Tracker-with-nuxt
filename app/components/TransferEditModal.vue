@@ -170,7 +170,7 @@ async function handleSubmit() {
         <!-- Transfer Amount -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">مبلغ انتقال (تومان)</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">مبلغ انتقال (ریال)</label>
             <span v-if="form.amount > 0" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
               {{ formatCurrency(form.amount) }}
             </span>
@@ -180,7 +180,7 @@ async function handleSubmit() {
             type="number"
             min="1"
             class="form-control font-bold text-base"
-            placeholder="مبلغ به تومان"
+            placeholder="مبلغ به ریال"
           />
         </div>
 

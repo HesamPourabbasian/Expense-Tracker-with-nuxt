@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BankAccountWithBalance, CashTransaction } from '~/types'
+import { calculateCashBalance } from '#shared/utils/balance'
 import moment from 'jalali-moment'
 
 const emit = defineEmits(['close', 'created'])
@@ -12,9 +13,7 @@ const { data: cashTransactions } = await useFetch<CashTransaction[]>('/api/cash/
 
 const cashBalance = computed(() => {
   if (!cashTransactions.value) return 0
-  return cashTransactions.value.reduce((acc, t) => {
-    return acc + (t.type === 'income' ? t.amount : -t.amount)
-  }, 0)
+  return calculateCashBalance(cashTransactions.value)
 })
 
 const isSettled = ref(false)
@@ -134,13 +133,13 @@ async function handleSubmit() {
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">مبلغ (تومان)</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">مبلغ (ریال)</label>
           <input
             v-model.number="form.amount"
             type="number"
             min="1"
             class="form-control font-bold text-base"
-            placeholder="مبلغ به تومان"
+            placeholder="مبلغ به ریال"
           />
         </div>
 

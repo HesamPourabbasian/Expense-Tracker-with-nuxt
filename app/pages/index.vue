@@ -2,7 +2,7 @@
 import type { DashboardData, MarketPricesResponse } from '~/types'
 import moment from 'jalali-moment'
 
-const { formatCurrency, formatNumber, getPersianMonthName } = useFormat()
+const { formatCurrency, getPersianMonthName } = useFormat()
 const currentJalali = moment()
 const year = ref(Number(currentJalali.format('jYYYY')))
 const month = ref(Number(currentJalali.format('jMM')))
@@ -12,10 +12,6 @@ const { data: dashboard, status } = await useFetch<DashboardData>('/api/dashboar
 })
 
 const { data: marketData, status: marketStatus, refresh: refreshMarket } = await useFetch<MarketPricesResponse>('/api/market/prices')
-
-function formatRial(amount: number): string {
-  return formatNumber(amount) + ' ریال'
-}
 
 const totalAssets = computed(() => (dashboard.value?.totalBankBalance || 0) + (dashboard.value?.cashBalance || 0))
 const totalIncome = computed(() => (dashboard.value?.monthlyIncome || 0) + (dashboard.value?.monthlyCashIncome || 0))
@@ -172,11 +168,8 @@ function nextMonth() {
 
             <div>
               <div class="money text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                {{ formatRial(rate.price) }}
+                {{ formatCurrency(rate.price) }}
               </div>
-              <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">
-                معادل <bdi class="money font-semibold text-slate-600 dark:text-slate-400">{{ formatCurrency(rate.priceToman) }}</bdi>
-              </p>
             </div>
           </article>
         </div>
