@@ -83,57 +83,43 @@ async function deleteTrade(id: number) {
 
 <template>
   <div class="page-shell">
-    <header class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header class="surface flex flex-col items-stretch gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">دارایی‌های دیجیتال</p>
         <h1 class="page-heading">سبد رمزارز</h1>
         <p class="page-kicker">قیمت لحظه‌ای و ارزش دارایی‌ها بر اساس بازار ریالی ایران محاسبه می‌شود.</p>
       </div>
       <button class="primary-button w-full sm:w-auto" @click="showTradeModal = true">
-        <Icon name="lucide:plus" class="h-5 w-5" />
+        <Icon name="lucide:plus" class="h-4 w-4" />
         معامله جدید
       </button>
     </header>
 
-    <!-- Top Summary Metrics -->
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="surface relative overflow-hidden border-slate-800 bg-gradient-to-br from-slate-950 via-[var(--hero-via)] to-slate-950 p-6 text-white shadow-xl shadow-primary-950/20 sm:col-span-2 xl:col-span-1 ring-1 ring-white/10">
-        <div class="mb-7 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">ارزش لحظه‌ای سبد</span>
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/30">
-            <Icon name="lucide:gem" class="h-5 w-5" />
-          </div>
-        </div>
-        <p class="money max-w-full break-words text-2xl font-black text-white">{{ formatRial(totalMarketValue) }}</p>
-        <p class="mt-2 text-xs text-slate-400 font-medium">بر اساس آخرین نرخ بازار ایران</p>
+    <!-- Classic Crypto Summary Panel -->
+    <section class="classic-panel">
+      <div class="classic-panel-header">
+        <span>خلاصه پورتفوی دارایی‌های دیجیتال</span>
+        <span class="text-[11px] text-[#d7e6f9]">{{ data?.summary.tradeCount || 0 }} معامله</span>
       </div>
-
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">بهای تمام‌شده</p>
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-            <Icon name="lucide:layers-3" class="h-4 w-4" />
-          </div>
+      <div class="grid grid-cols-1 divide-y divide-[#d4e0ee] dark:divide-slate-800 sm:grid-cols-2 xl:grid-cols-4 xl:divide-y-0 xl:divide-x xl:divide-x-reverse">
+        <div class="bg-gradient-to-b from-[#2f5f9c] to-[#1e4476] dark:from-[#1b3356] dark:to-[#132540] p-4 text-white">
+          <p class="text-xs font-bold text-[#dce8f7]">ارزش لحظه‌ای سبد</p>
+          <p class="money mt-1.5 max-w-full break-words text-lg sm:text-xl font-black text-white">{{ formatRial(totalMarketValue) }}</p>
         </div>
-        <p class="money mt-1 max-w-full break-words text-xl font-extrabold text-slate-900 dark:text-white">{{ formatRial(totalInvested) }}</p>
-      </div>
 
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">سود محقق‌نشده</p>
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl" :class="totalUnrealized >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'">
-            <Icon name="lucide:chart-no-axes-combined" class="h-4 w-4" />
-          </div>
+        <div class="p-4">
+          <p class="text-xs font-bold text-[#516680] dark:text-slate-400">بهای تمام‌شده</p>
+          <p class="money mt-1.5 max-w-full break-words text-base sm:text-lg font-extrabold text-[#14335c] dark:text-white">{{ formatRial(totalInvested) }}</p>
         </div>
-        <p class="money mt-1 max-w-full break-words text-xl font-extrabold" :class="totalUnrealized >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">{{ formatRial(totalUnrealized) }}</p>
-      </div>
 
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">سود تحقق‌یافته</p>
-          <span class="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">{{ data?.summary.tradeCount || 0 }} معامله</span>
+        <div class="p-4">
+          <p class="text-xs font-bold text-[#516680] dark:text-slate-400">سود محقق‌نشده</p>
+          <p class="money mt-1.5 max-w-full break-words text-base sm:text-lg font-extrabold" :class="totalUnrealized >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'">{{ formatRial(totalUnrealized) }}</p>
         </div>
-        <p class="money mt-1 max-w-full break-words text-xl font-extrabold" :class="(data?.summary.realizedProfit || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">{{ formatRial(data?.summary.realizedProfit || 0) }}</p>
+
+        <div class="p-4">
+          <p class="text-xs font-bold text-[#516680] dark:text-slate-400">سود تحقق‌یافته</p>
+          <p class="money mt-1.5 max-w-full break-words text-base sm:text-lg font-extrabold" :class="(data?.summary.realizedProfit || 0) >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'">{{ formatRial(data?.summary.realizedProfit || 0) }}</p>
+        </div>
       </div>
     </section>
 
@@ -232,9 +218,9 @@ async function deleteTrade(id: number) {
           <p class="mt-0.5 text-xs text-slate-400 font-medium">همه خریدها و فروش‌های ثبت‌شده</p>
         </div>
         <div class="segmented">
-          <button :class="filter === 'ALL' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'" @click="filter = 'ALL'">همه</button>
-          <button :class="filter === 'BUY' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'" @click="filter = 'BUY'">خرید</button>
-          <button :class="filter === 'SELL' ? 'bg-rose-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'" @click="filter = 'SELL'">فروش</button>
+          <button :class="filter === 'ALL' ? 'bg-[#2c5d9b] text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'" @click="filter = 'ALL'">همه</button>
+          <button :class="filter === 'BUY' ? 'bg-emerald-700 text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'" @click="filter = 'BUY'">خرید</button>
+          <button :class="filter === 'SELL' ? 'bg-rose-700 text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'" @click="filter = 'SELL'">فروش</button>
         </div>
       </div>
 

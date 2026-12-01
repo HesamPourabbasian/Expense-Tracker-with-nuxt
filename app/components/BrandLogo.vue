@@ -17,33 +17,29 @@ const sizeClasses = computed(() => {
 <template>
   <svg
     :class="sizeClasses"
-    class="shrink-0 drop-shadow-sm"
+    class="shrink-0"
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
   >
     <defs>
-      <linearGradient :id="`ky-bg-${uid}`" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" style="stop-color: rgb(var(--primary-400))" />
-        <stop offset="55%" style="stop-color: rgb(var(--primary-600))" />
-        <stop offset="100%" style="stop-color: rgb(var(--primary-900))" />
-      </linearGradient>
-      <linearGradient :id="`ky-chart-${uid}`" x1="19" y1="39" x2="38" y2="27" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" style="stop-color: rgb(var(--primary-700))" />
-        <stop offset="100%" style="stop-color: rgb(var(--primary-500))" />
+      <linearGradient :id="`ky-classic-bg-${uid}`" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#5889C8" />
+        <stop offset="55%" stop-color="#3568A8" />
+        <stop offset="100%" stop-color="#1E477C" />
       </linearGradient>
     </defs>
 
-    <rect x="2" y="2" width="60" height="60" rx="16" :fill="`url(#ky-bg-${uid})`" />
-    <rect x="3" y="3" width="58" height="58" rx="15" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+    <rect x="2" y="2" width="60" height="60" rx="10" :fill="`url(#ky-classic-bg-${uid})`" stroke="#183A67" stroke-width="2" />
+    <rect x="4" y="4" width="56" height="56" rx="8" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1" />
 
-    <path d="M17 22C17 18.6863 19.6863 16 23 16H41C43.7614 16 46 18.2386 46 21V23H17V22Z" fill="#FFFFFF" fill-opacity="0.38" />
-    <rect x="12" y="21" width="38" height="27" rx="7" fill="#FFFFFF" fill-opacity="0.97" />
+    <path d="M17 22C17 19.2386 19.2386 17 22 17H41C43.7614 17 46 19.2386 46 22V23H17V22Z" fill="#DCE8F7" fill-opacity="0.5" />
+    <rect x="12" y="21" width="38" height="26" rx="4" fill="#FFFFFF" />
 
-    <path d="M18.5 39L24.5 33L29 36.5L35.5 29" :stroke="`url(#ky-chart-${uid})`" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M31.5 29H35.5V33" :stroke="`url(#ky-chart-${uid})`" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M18.5 39L24.5 33L29 36.5L35.5 29" stroke="#2B5994" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M31.5 29H35.5V33" stroke="#2B5994" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
 
-    <rect x="38" y="30" width="15" height="9" rx="4.5" fill="#0F172A" />
+    <rect x="38" y="30" width="15" height="9" rx="3" fill="#1E3A5F" />
     <circle cx="43.5" cy="34.5" r="2.3" fill="#FBBF24" />
   </svg>
 </template>

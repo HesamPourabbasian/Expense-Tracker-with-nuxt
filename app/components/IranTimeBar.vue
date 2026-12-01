@@ -46,19 +46,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="fixed inset-x-0 top-0 z-[60] flex h-9 items-center justify-center border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md px-4 text-white will-change-transform transform-gpu [contain:strict] [isolation:isolate]">
+  <div class="fixed inset-x-0 top-0 z-[60] flex h-9 items-center justify-center border-b border-[#1d4273] bg-gradient-to-b from-[#5d8fd0] via-[#3c70b4] to-[#295896] dark:from-[#1b3356] dark:via-[#152845] dark:to-[#0f1e35] px-4 text-white shadow-xs [contain:strict] [isolation:isolate]">
     <div class="flex w-full max-w-7xl items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2 font-medium text-slate-400">
-        <span class="relative flex h-2 w-2">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75 will-change-[transform,opacity] transform-gpu"></span>
-          <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-500"></span>
-        </span>
-        <span class="font-semibold text-slate-200">تهران، ایران</span>
+      <div class="flex items-center gap-2 font-bold text-white">
+        <span class="inline-flex h-2 w-2 rounded-full bg-amber-300 ring-2 ring-white/30" />
+        <span>سامانه یکپارچه مالی خرج‌یار</span>
       </div>
-      <div class="flex min-w-0 items-center gap-2 sm:gap-3.5 text-xs">
-        <span class="truncate text-slate-300 font-medium">{{ date || 'در حال دریافت...' }}</span>
-        <span class="text-slate-700">|</span>
-        <time class="shrink-0 font-mono font-bold tracking-wider text-primary-400 tabular-nums" dir="ltr">{{ time || '--:--:--' }}</time>
+      <div class="flex min-w-0 items-center gap-2 sm:gap-3 text-xs">
+        <span class="truncate text-[#e2eefb] font-medium">{{ date || 'در حال دریافت...' }}</span>
+        <span class="text-white/40">|</span>
+        <time class="shrink-0 font-mono font-bold tracking-wider text-amber-200 tabular-nums" dir="ltr">{{ time || '--:--:--' }}</time>
       </div>
     </div>
   </div>

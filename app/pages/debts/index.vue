@@ -95,103 +95,60 @@ async function handlePaid() {
 
 <template>
   <div class="page-shell">
-    <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="surface flex flex-col items-stretch gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
-        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">تعهدات مالی</p>
         <h1 class="page-heading">بدهی‌ها و طلب‌ها</h1>
-        <p class="page-kicker">تعهدات باز، موعدها و مطالبات تسویه‌شده را دنبال کن.</p>
+        <p class="page-kicker">تعهدات باز، موعدها و مطالبات تسویه‌شده را دنبال کنید.</p>
       </div>
-      <button
-        @click="showCreateModal = true"
-        class="primary-button w-full sm:w-auto"
-      >
+      <button @click="showCreateModal = true" class="primary-button w-full sm:w-auto">
         <Icon name="lucide:plus" class="w-4 h-4" />
         ثبت تعهد جدید
       </button>
     </div>
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20 dark:ring-amber-500/30">
-            <Icon name="lucide:arrow-up-right" class="w-5 h-5" />
-          </div>
-          <span class="rounded-full bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">بدهی باز</span>
-        </div>
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">بدهی‌های من (پرداخت‌نشده)</p>
-        <p class="money mt-1.5 max-w-full break-words text-xl sm:text-2xl font-extrabold text-amber-700 dark:text-amber-400">{{ formatCurrency(totalIOwe) }}</p>
+    <!-- Classic Summary Panel -->
+    <div class="classic-panel">
+      <div class="classic-panel-header">
+        <span>خلاصه تعهدات مالی</span>
+        <span class="text-[11px] text-[#d7e6f9]">{{ allDebts?.length || 0 }} پرونده</span>
       </div>
-
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 ring-1 ring-teal-500/20 dark:ring-teal-500/30">
-            <Icon name="lucide:arrow-down-left" class="w-5 h-5" />
-          </div>
-          <span class="rounded-full bg-teal-50 dark:bg-teal-950/60 px-2.5 py-1 text-[11px] font-bold text-teal-800 dark:text-teal-300">طلب باز</span>
+      <div class="grid grid-cols-1 divide-y divide-[#d4e0ee] dark:divide-slate-800 md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-x-reverse">
+        <div class="p-4 flex items-center justify-between gap-3">
+          <span class="text-xs font-bold text-[#516680] dark:text-slate-400">بدهی‌های من (باز):</span>
+          <span class="money text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-400">{{ formatCurrency(totalIOwe) }}</span>
         </div>
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">طلب‌های من (دریافت‌نشده)</p>
-        <p class="money mt-1.5 max-w-full break-words text-xl sm:text-2xl font-extrabold text-teal-700 dark:text-teal-400">{{ formatCurrency(totalOwedToMe) }}</p>
-      </div>
-
-      <div class="surface p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-            <Icon name="lucide:hand-coins" class="w-5 h-5" />
-          </div>
-          <span class="rounded-full px-2.5 py-1 text-[11px] font-bold" :class="netObligation >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400'">
-            {{ netObligation >= 0 ? 'تراز مثبت' : 'تراز منفی' }}
+        <div class="p-4 flex items-center justify-between gap-3">
+          <span class="text-xs font-bold text-[#516680] dark:text-slate-400">طلب‌های من (باز):</span>
+          <span class="money text-base sm:text-lg font-extrabold text-teal-700 dark:text-teal-400">{{ formatCurrency(totalOwedToMe) }}</span>
+        </div>
+        <div class="p-4 flex items-center justify-between gap-3">
+          <span class="text-xs font-bold text-[#516680] dark:text-slate-400">خالص تعهدات باز:</span>
+          <span class="money text-base sm:text-lg font-extrabold" :class="netObligation >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'">
+            {{ formatCurrency(netObligation) }}
           </span>
         </div>
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">خالص تعهدات باز</p>
-        <p class="money mt-1.5 max-w-full break-words text-xl sm:text-2xl font-extrabold" :class="netObligation >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
-          {{ formatCurrency(netObligation) }}
-        </p>
       </div>
     </div>
 
     <!-- Filter & Search -->
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="segmented">
-          <button
-            @click="filterType = ''"
-            :class="!filterType ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >همه</button>
-          <button
-            @click="filterType = 'I_OWE'"
-            :class="filterType === 'I_OWE' ? 'bg-amber-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >بدهی من</button>
-          <button
-            @click="filterType = 'OWED_TO_ME'"
-            :class="filterType === 'OWED_TO_ME' ? 'bg-teal-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >طلب من</button>
+          <button @click="filterType = ''" :class="!filterType ? 'bg-[#2c5d9b] text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">همه</button>
+          <button @click="filterType = 'I_OWE'" :class="filterType === 'I_OWE' ? 'bg-amber-600 text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">بدهی من</button>
+          <button @click="filterType = 'OWED_TO_ME'" :class="filterType === 'OWED_TO_ME' ? 'bg-teal-700 text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">طلب من</button>
         </div>
 
         <div class="segmented">
-          <button
-            @click="filterStatus = ''"
-            :class="!filterStatus ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >همه وضعیت‌ها</button>
-          <button
-            @click="filterStatus = 'pending'"
-            :class="filterStatus === 'pending' ? 'bg-slate-800 dark:bg-slate-700 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >در انتظار</button>
-          <button
-            @click="filterStatus = 'paid'"
-            :class="filterStatus === 'paid' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-          >تسویه‌شده</button>
+          <button @click="filterStatus = ''" :class="!filterStatus ? 'bg-[#2c5d9b] text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">همه وضعیت‌ها</button>
+          <button @click="filterStatus = 'pending'" :class="filterStatus === 'pending' ? 'bg-[#24384e] text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">در انتظار</button>
+          <button @click="filterStatus = 'paid'" :class="filterStatus === 'paid' ? 'bg-emerald-700 text-white shadow-xs font-bold' : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'">تسویه‌شده</button>
         </div>
       </div>
 
       <div class="relative w-full lg:w-64">
-        <Icon name="lucide:search" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          v-model="searchQuery"
-          type="text"
-          class="form-control pr-10 text-xs"
-          placeholder="جستجوی شخص یا توضیحات..."
-        />
+        <Icon name="lucide:search" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input v-model="searchQuery" type="text" class="form-control pr-9 text-xs" placeholder="جستجوی شخص یا توضیحات..." />
       </div>
     </div>
 
