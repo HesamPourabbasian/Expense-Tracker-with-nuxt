@@ -6,7 +6,7 @@ const jalaliCache = new Map<string, string>()
 const MAX_CACHE_SIZE = 1000
 
 export function formatCurrency(amount: number): string {
-  return numberFormatter.format(amount || 0) + ' تومان'
+  return numberFormatter.format(amount || 0) + ' ریال'
 }
 
 export function formatNumber(amount: number): string {

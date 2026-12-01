@@ -12,7 +12,7 @@ const MAX_CACHE_SIZE = 1000
 
 export function useFormat() {
   function formatCurrency(amount: number): string {
-    return numberFormatter.format(amount || 0) + ' تومان'
+    return numberFormatter.format(amount || 0) + ' ریال'
   }
 
   function formatNumber(amount: number): string {
