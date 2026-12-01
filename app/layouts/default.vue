@@ -55,7 +55,7 @@ function isActive(path: string) {
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="flex min-h-10 items-center justify-between rounded-[3px] border px-3 py-2 text-xs font-bold transition-colors duration-100"
+          class="group flex min-h-10 items-center justify-between rounded-[3px] border px-3 py-2 text-xs font-bold transition-all duration-200 ease-out active:scale-[0.99]"
           :class="isActive(item.to)
             ? 'bg-[#24384e] dark:bg-[#1e3a5f] text-[#ffd56b] border-[#112133] shadow-inner'
             : 'bg-[#dce8f7]/95 hover:bg-white text-[#14335c] border-[#7aa2d4] dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700'"
@@ -63,14 +63,15 @@ function isActive(path: string) {
           <span class="flex items-center gap-2.5 min-w-0">
             <Icon
               :name="item.icon"
-              class="h-4 w-4 shrink-0"
-              :class="isActive(item.to) ? 'text-[#ffd56b]' : 'text-[#2b5994] dark:text-primary-400'"
+              class="h-4 w-4 shrink-0 transition-transform duration-200 ease-out"
+              :class="isActive(item.to) ? 'text-[#ffd56b] scale-105' : 'text-[#2b5994] dark:text-primary-400 group-hover:scale-105'"
             />
             <span class="truncate">{{ item.label }}</span>
           </span>
           <Icon
             name="lucide:chevron-left"
-            class="h-3.5 w-3.5 shrink-0 opacity-70"
+            class="h-3.5 w-3.5 shrink-0 transition-all duration-200 ease-out"
+            :class="isActive(item.to) ? 'opacity-100 -translate-x-0.5 text-[#ffd56b]' : 'opacity-65 group-hover:opacity-100 group-hover:-translate-x-0.5'"
           />
         </NuxtLink>
       </nav>
@@ -140,7 +141,7 @@ function isActive(path: string) {
         v-for="item in navItems"
         :key="item.to"
         :to="item.to"
-        class="flex min-h-11 min-w-[4.25rem] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold rounded-[3px] transition-colors duration-100"
+        class="flex min-h-11 min-w-[4.25rem] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold rounded-[3px] transition-all duration-200 ease-out active:scale-95"
         :class="isActive(item.to)
           ? 'bg-[#2c5d9b] text-white shadow-xs'
           : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'"
