@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   
   if (query.type === 'unnecessary') {
     where.isUnnecessary = true
-  } else if (query.type && ['income', 'expense', 'transfer', 'TRANSFER'].includes(String(query.type))) {
+  } else if (query.type && ['income', 'expense', 'transfer', 'TRANSFER', 'balance'].includes(String(query.type))) {
     where.type = String(query.type).toLowerCase()
   }
 

@@ -126,16 +126,21 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Handle standard income/expense transactions
+  // Handle standard income/expense and balance adjustment transactions
   const { type, amount, description, date, isUnnecessary } = body
+  const isBalanceAdjustment = transaction.type === 'balance'
 
-  if (type && !['income', 'expense'].includes(type)) {
+  if (isBalanceAdjustment) {
+    if (type && type !== 'balance') {
+      throw createError({ statusCode: 400, statusMessage: 'نوع تراکنش تنظیم موجودی قابل تغییر نیست' })
+    }
+  } else if (type && !['income', 'expense'].includes(type)) {
     throw createError({ statusCode: 400, statusMessage: 'Type must be income or expense' })
   }
 
   const numAmount = amount !== undefined ? (typeof amount === 'number' ? amount : Number(amount)) : undefined
-  if (numAmount !== undefined && (!Number.isFinite(numAmount) || numAmount <= 0)) {
-    throw createError({ statusCode: 400, statusMessage: 'مبلغ باید عددی مثبت باشد' })
+  if (numAmount !== undefined && (!Number.isFinite(numAmount) || (!isBalanceAdjustment && numAmount <= 0))) {
+    throw createError({ statusCode: 400, statusMessage: isBalanceAdjustment ? 'مبلغ نامعتبر است' : 'مبلغ باید عددی مثبت باشد' })
   }
 
   const parsedDate = date ? new Date(date) : undefined
