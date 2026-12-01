@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="pl-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#99f6e4"/>
+    </linearGradient>
+    <linearGradient id="pl-pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#pl-bg)"/>
+  <ellipse cx="64" cy="116" rx="34" ry="6" fill="#0f766e" opacity="0.22"/>
+  <!-- Leaves -->
+  <path d="M64 76 Q34 52 24 28 Q50 32 64 68 Z" fill="#15803d"/>
+  <path d="M64 76 Q94 52 104 28 Q78 32 64 68 Z" fill="#16a34a"/>
+  <path d="M64 74 Q50 34 64 14 Q78 34 64 74 Z" fill="#22c55e"/>
+  <path d="M64 78 Q22 68 18 52 Q42 52 64 72 Z" fill="#166534"/>
+  <path d="M64 78 Q106 68 110 52 Q86 52 64 72 Z" fill="#15803d"/>
+  <!-- Leaf veins -->
+  <path d="M64 68 L64 22 M64 70 L32 34 M64 70 L96 34" stroke="#86efac" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- Soil & Terracotta Pot -->
+  <ellipse cx="64" cy="76" rx="26" ry="5" fill="#451a03"/>
+  <polygon points="38,78 90,78 82,115 46,115" fill="url(#pl-pot)"/>
+  <rect x="34" y="72" width="60" height="10" rx="3" fill="url(#pl-pot)" stroke="#9a3412" stroke-width="1"/>
+</svg>

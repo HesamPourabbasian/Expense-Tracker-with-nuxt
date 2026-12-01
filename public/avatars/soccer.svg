@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <linearGradient id="sc-grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </linearGradient>
+    <radialGradient id="sc-ball" cx="38%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </radialGradient>
+    <clipPath id="sc-clip">
+      <circle cx="64" cy="64" r="38"/>
+    </clipPath>
+  </defs>
+  <rect width="128" height="84" fill="url(#sc-sky)"/>
+  <rect y="78" width="128" height="50" fill="url(#sc-grass)"/>
+  <!-- Shadow -->
+  <ellipse cx="66" cy="103" rx="32" ry="7" fill="#052e16" opacity="0.5"/>
+  <!-- Ball -->
+  <circle cx="64" cy="64" r="38" fill="url(#sc-ball)" stroke="#334155" stroke-width="1.5"/>
+  <g clip-path="url(#sc-clip)">
+    <!-- Center Pentagon -->
+    <polygon points="64,48 79,59 73,77 55,77 49,59" fill="#1e293b"/>
+    <!-- Seams -->
+    <path d="M64 48 L64 26 M79 59 L101 50 M73 77 L88 96 M55 77 L40 96 M49 59 L27 50" stroke="#334155" stroke-width="2.2"/>
+    <!-- Outer pentagons -->
+    <polygon points="64,26 50,18 78,18" fill="#1e293b"/>
+    <polygon points="101,50 105,36 96,62" fill="#1e293b"/>
+    <polygon points="27,50 23,36 32,62" fill="#1e293b"/>
+    <polygon points="88,96 74,104 98,86" fill="#1e293b"/>
+    <polygon points="40,96 54,104 30,86" fill="#1e293b"/>
+  </g>
+  <circle cx="51" cy="46" r="9" fill="#fff" opacity="0.32"/>
+</svg>

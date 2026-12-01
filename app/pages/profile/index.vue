@@ -348,13 +348,13 @@ const otherSessionsCount = computed(() =>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="grid grid-cols-4 gap-2 sm:grid-cols-4">
           <button
             v-for="preset in AVATAR_PRESETS"
             :key="preset.id"
             type="button"
             :disabled="savingAvatar"
-            @click="saveAvatarValue(preset.id, `طرح آواتار «${preset.label}» انتخاب شد`)"
+            @click="saveAvatarValue(preset.id, `تصویر «${preset.label}» انتخاب شد`)"
             class="group flex flex-col items-center gap-1 rounded-[4px] border p-1.5 transition"
             :class="(user?.avatar ?? profile.avatar) === preset.id
               ? 'border-[#2c5d9b] bg-[#eef4fb] dark:border-primary-400 dark:bg-slate-800 ring-2 ring-[#2c5d9b]/25'

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fl-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <radialGradient id="fl-center" cx="42%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="70%" stop-color="#92400e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </radialGradient>
+    <linearGradient id="fl-petal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#fl-bg)"/>
+  <circle cx="106" cy="22" r="24" fill="#fff" opacity="0.12"/>
+  <!-- Stem & Leaves -->
+  <path d="M64 68 Q62 98 64 128" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M63 106 Q36 92 32 108 Q44 120 63 110 Z" fill="#22c55e"/>
+  <path d="M65 98 Q92 84 96 100 Q84 112 65 102 Z" fill="#16a34a"/>
+  <!-- Petals -->
+  <g transform="translate(64,54)">
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(0)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(30)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(60)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(90)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(120)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(150)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(180)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(210)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(240)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(270)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="url(#fl-petal)" transform="rotate(300)"/>
+    <ellipse cx="0" cy="-28" rx="9" ry="20" fill="#fde047" transform="rotate(330)"/>
+    <circle cx="0" cy="0" r="18" fill="url(#fl-center)" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="-5" cy="-5" r="4" fill="#fbbf24" opacity="0.35"/>
+  </g>
+</svg>
