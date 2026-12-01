@@ -12,6 +12,7 @@ import {
 
 const { formatNumber, formatCurrency, toJalali, getPersianDayName } = useFormat()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const now = moment()
 const todayKey = now.format('jYYYY/jMM/jDD')
@@ -184,7 +185,13 @@ async function toggleEventDone(ev: CalendarEvent) {
 }
 
 async function deleteEvent(id: number) {
-  if (!confirm('آیا از حذف این رویداد مطمئن هستید؟')) return
+  const confirmed = await confirm({
+    title: 'حذف رویداد',
+    message: 'آیا از حذف این رویداد از تقویم مطمئن هستید؟',
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
   try {
     await $fetch(`/api/calendar/events/${id}`, { method: 'DELETE' })
     toast.success('رویداد حذف شد')

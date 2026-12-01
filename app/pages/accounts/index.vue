@@ -2,6 +2,7 @@
 import type { BankAccount } from '~/types'
 
 const toast = useToast()
+const { confirm } = useConfirm()
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
 const showTransferModal = ref(false)
@@ -33,7 +34,13 @@ function editAccount(account: BankAccount) {
 }
 
 async function deleteAccount(id: number) {
-  if (!confirm('آیا مطمئن هستید؟')) return
+  const confirmed = await confirm({
+    title: 'حذف حساب بانکی',
+    message: 'آیا از حذف این حساب بانکی و تمام تراکنش‌های مرتبط با آن مطمئن هستید؟',
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
   try {
     await $fetch(`/api/accounts/${id}`, { method: 'DELETE' })
     toast.success('حساب با موفقیت حذف شد')

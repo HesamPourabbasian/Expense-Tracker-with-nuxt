@@ -3,6 +3,7 @@ import type { Debt } from '~/types'
 
 const { toJalali, getPersianDayName, formatCurrency } = useFormat()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const showCreateModal = ref(false)
 const editDebt = ref<Debt | null>(null)
@@ -44,7 +45,13 @@ async function deleteDebt(d: Debt) {
     ? 'آیا از حذف این تعهد مطمئن هستید؟ تراکنش مالی ثبت‌شده نیز حذف و موجودی حساب اصلاح خواهد شد.'
     : 'آیا از حذف این تعهد مطمئن هستید؟'
 
-  if (!confirm(message)) return
+  const confirmed = await confirm({
+    title: 'حذف تعهد مالی',
+    message,
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
   try {
     await $fetch(`/api/debts/${d.id}`, { method: 'DELETE' })
     toast.success('تعهد حذف و موجودی حساب اصلاح شد')
@@ -59,8 +66,13 @@ function openSettle(d: Debt) {
 }
 
 async function revertPaid(d: Debt) {
-  const confirmMsg = 'آیا می‌خواهید وضعیت این مورد را به «در انتظار» تغییر دهید؟\nتراکنش مالی ثبت‌شده حذف و مبلغ به موجودی حساب/کیف پول بازمی‌گردد.'
-  if (!confirm(confirmMsg)) return
+  const confirmed = await confirm({
+    title: 'بازگردانی وضعیت تسویه',
+    message: 'آیا می‌خواهید وضعیت این مورد را به «در انتظار» تغییر دهید؟\nتراکنش مالی ثبت‌شده حذف و مبلغ به موجودی حساب/کیف پول بازمی‌گردد.',
+    confirmLabel: 'بله، بازگردانده شود',
+    tone: 'warning'
+  })
+  if (!confirmed) return
 
   try {
     await $fetch(`/api/debts/${d.id}`, {

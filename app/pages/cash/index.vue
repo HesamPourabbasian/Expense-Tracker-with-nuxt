@@ -4,6 +4,7 @@ import { calculateCashBalance } from '#shared/utils/balance'
 
 const { toJalali, getPersianDayName, formatCurrency } = useFormat()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const showTransactionModal = ref(false)
 const editTransaction = ref<CashTransaction | null>(null)
@@ -34,7 +35,13 @@ const totalCashExpense = computed(() =>
 )
 
 async function deleteTransaction(id: number) {
-  if (!confirm('آیا مطمئن هستید؟')) return
+  const confirmed = await confirm({
+    title: 'حذف تراکنش نقدی',
+    message: 'آیا از حذف این تراکنش نقدی مطمئن هستید؟',
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
   try {
     await $fetch(`/api/cash/transactions/${id}`, { method: 'DELETE' })
     toast.success('تراکنش حذف شد')

@@ -16,6 +16,7 @@ interface MarketResponse {
 }
 
 const toast = useToast()
+const { confirm } = useConfirm()
 const { toJalali, getPersianDayName } = useFormat()
 const showTradeModal = ref(false)
 const filter = ref<'ALL' | 'BUY' | 'SELL'>('ALL')
@@ -70,7 +71,13 @@ async function handleCreated() {
 }
 
 async function deleteTrade(id: number) {
-  if (!confirm('این معامله حذف شود؟')) return
+  const confirmed = await confirm({
+    title: 'حذف معامله رمزارز',
+    message: 'آیا از حذف این معامله از دفتر رمزارز مطمئن هستید؟',
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
   try {
     await $fetch(`/api/crypto/${id}`, { method: 'DELETE' })
     await refresh()

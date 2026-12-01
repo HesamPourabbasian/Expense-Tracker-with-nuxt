@@ -7,6 +7,7 @@ const accountId = route.params.id as string
 
 const { toJalali, getPersianDayName, formatCurrency, getPersianMonthName } = useFormat()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const showTransactionModal = ref(false)
 const showTransferModal = ref(false)
@@ -141,8 +142,14 @@ async function deleteTransaction(t: Transaction) {
   const message = isTransfer
     ? 'آیا از حذف این انتقال وجه مطمئن هستید؟ موجودی هر دو حساب به حالت قبلی بازمی‌گردد.'
     : 'آیا از حذف این تراکنش مطمئن هستید؟'
-  
-  if (!confirm(message)) return
+
+  const confirmed = await confirm({
+    title: isTransfer ? 'حذف انتقال وجه' : 'حذف تراکنش بانکی',
+    message,
+    confirmLabel: 'بله، حذف شود',
+    tone: 'danger'
+  })
+  if (!confirmed) return
 
   try {
     await $fetch(`/api/transactions/${t.id}`, { method: 'DELETE' })
