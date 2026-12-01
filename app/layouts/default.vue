@@ -13,7 +13,9 @@ const navItems = [
   { to: '/accounts', label: 'حساب‌های بانکی', mobileLabel: 'حساب', icon: 'lucide:landmark' },
   { to: '/cash', label: 'کیف پول نقدی', mobileLabel: 'نقدی', icon: 'lucide:wallet' },
   { to: '/debts', label: 'بدهی‌ها و مطالبات', mobileLabel: 'بدهی', icon: 'lucide:hand-coins' },
-  { to: '/crypto', label: 'سبد دارایی رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' }
+  { to: '/crypto', label: 'سبد دارایی رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' },
+  { to: '/markets', label: 'قیمت ارز، سکه و طلا', mobileLabel: 'بازار', icon: 'lucide:trending-up' },
+  { to: '/developer', label: 'درباره برنامه‌نویس', mobileLabel: 'برنامه‌نویس', icon: 'lucide:code' }
 ]
 
 const currentSectionLabel = computed(() => {
@@ -133,12 +135,12 @@ function isActive(path: string) {
     </main>
 
     <!-- Classic Mobile Bottom Bar -->
-    <nav class="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 border border-[#8ab0dc] dark:border-slate-700 bg-[#eef4fb]/95 dark:bg-[#0f1828]/95 p-1 shadow-lg rounded-[4px] lg:hidden">
+    <nav class="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-1 overflow-x-auto border border-[#8ab0dc] dark:border-slate-700 bg-[#eef4fb]/95 dark:bg-[#0f1828]/95 p-1 shadow-lg rounded-[4px] lg:hidden">
       <NuxtLink
         v-for="item in navItems"
         :key="item.to"
         :to="item.to"
-        class="flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-bold rounded-[3px] transition-colors duration-100"
+        class="flex min-h-11 min-w-[4.25rem] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[11px] font-bold rounded-[3px] transition-colors duration-100"
         :class="isActive(item.to)
           ? 'bg-[#2c5d9b] text-white shadow-xs'
           : 'text-[#395577] dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'"
