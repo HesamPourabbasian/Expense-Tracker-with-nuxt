@@ -1,21 +1,36 @@
 import prisma from '~~/server/utils/prisma'
+import {
+  parseOptionalText,
+  parsePositiveAmount,
+  parsePositiveIntId,
+  parseRequiredText,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = parseInt(getRouterParam(event, 'id')!)
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه بدهی نامعتبر است')
   const body = await readBody(event)
 
   const { person, amount, type, description, status, date, paymentMethod, bankAccountId, paymentDate } = body
 
-  if (type && !['I_OWE', 'OWED_TO_ME'].includes(type)) {
+  if (type !== undefined && !['I_OWE', 'OWED_TO_ME'].includes(type)) {
     throw createError({ statusCode: 400, statusMessage: 'Type must be I_OWE or OWED_TO_ME' })
   }
 
-  if (amount !== undefined && (typeof amount !== 'number' || amount <= 0)) {
-    throw createError({ statusCode: 400, statusMessage: 'Amount must be a positive number' })
-  }
+  const parsedAmount = amount !== undefined ? parsePositiveAmount(amount, 'Amount must be a positive finite number') : undefined
+  const parsedPerson = person !== undefined
+    ? parseRequiredText(person, 120, 'نام طرف حساب نمی‌تواند خالی باشد', 'نام طرف حساب نباید بیشتر از ۱۲۰ کاراکتر باشد')
+    : undefined
+  const parsedDescription = description !== undefined
+    ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
+    : undefined
+  const parsedDate = date !== undefined ? parseValidDate(date, 'تاریخ نامعتبر است') : undefined
+  const parsedPaymentDate = paymentDate !== undefined
+    ? (paymentDate ? parseValidDate(paymentDate, 'تاریخ تسویه نامعتبر است') : null)
+    : undefined
 
-  if (status && !['pending', 'paid'].includes(status)) {
+  if (status !== undefined && !['pending', 'paid'].includes(status)) {
     throw createError({ statusCode: 400, statusMessage: 'Status must be pending or paid' })
   }
 
@@ -34,12 +49,12 @@ export default defineEventHandler(async (event) => {
 
     const nextStatus = status !== undefined ? status : existing.status
     const nextType = type !== undefined ? type : existing.type
-    const nextAmount = amount !== undefined ? amount : existing.amount
-    const nextPerson = person !== undefined ? person : existing.person
-    const nextDescription = description !== undefined ? (description?.trim() || null) : existing.description
-    const nextDate = date !== undefined ? new Date(date) : existing.date
-    const nextPaymentDate = paymentDate !== undefined
-      ? (paymentDate ? new Date(paymentDate) : null)
+    const nextAmount = parsedAmount !== undefined ? parsedAmount : existing.amount
+    const nextPerson = parsedPerson !== undefined ? parsedPerson : existing.person
+    const nextDescription = parsedDescription !== undefined ? parsedDescription : existing.description
+    const nextDate = parsedDate !== undefined ? parsedDate : existing.date
+    const nextPaymentDate = parsedPaymentDate !== undefined
+      ? parsedPaymentDate
       : (existing.paymentDate || nextDate)
 
     const txType = nextType === 'I_OWE' ? 'expense' : 'income'

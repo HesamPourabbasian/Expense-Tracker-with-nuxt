@@ -1,6 +1,8 @@
 import prisma from '~~/server/utils/prisma'
+import { parseOptionalText, parseRequiredText, parseValidDate } from '~~/server/utils/validation'
 
 const VALID_CATEGORIES = new Set(['personal', 'finance', 'work', 'celebration'])
+const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -12,27 +14,18 @@ export default defineEventHandler(async (event) => {
     date?: unknown
   }>(event)
 
-  const title = typeof body?.title === 'string' ? body.title.trim() : ''
-  if (!title) {
-    throw createError({ statusCode: 400, statusMessage: 'عنوان رویداد الزامی است' })
-  }
-
-  const parsedDate = body?.date ? new Date(String(body.date)) : new Date(NaN)
-  if (isNaN(parsedDate.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'تاریخ رویداد نامعتبر است' })
-  }
+  const title = parseRequiredText(body?.title, 140, 'عنوان رویداد الزامی است', 'عنوان رویداد نباید بیشتر از ۱۴۰ کاراکتر باشد')
+  const parsedDate = parseValidDate(body?.date, 'تاریخ رویداد نامعتبر است')
 
   const rawCategory = typeof body?.category === 'string' ? body.category : 'personal'
   const category = VALID_CATEGORIES.has(rawCategory) ? rawCategory : 'personal'
 
   const rawTime = typeof body?.eventTime === 'string' ? body.eventTime.trim() : ''
-  if (rawTime && !/^\d{1,2}:\d{2}$/.test(rawTime)) {
-    throw createError({ statusCode: 400, statusMessage: 'فرمت ساعت باید به صورت HH:mm باشد' })
+  if (rawTime && !TIME_RE.test(rawTime)) {
+    throw createError({ statusCode: 400, statusMessage: 'فرمت ساعت باید به صورت HH:mm (00:00 تا 23:59) باشد' })
   }
 
-  const description = typeof body?.description === 'string' && body.description.trim()
-    ? body.description.trim()
-    : null
+  const description = parseOptionalText(body?.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
 
   return await prisma.calendarEvent.create({
     data: {

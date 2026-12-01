@@ -1,41 +1,22 @@
 import prisma from '~~/server/utils/prisma'
 import { getAccountCurrentBalance } from '~~/server/utils/account'
+import { parseOptionalText, parsePositiveAmount, parsePositiveIntId, parseValidDate } from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
   const body = await readBody(event)
 
-  const { sourceAccountId: rawSourceId, destinationAccountId: rawDestId, amount: rawAmount, date, description } = body
+  const sourceAccountId = parsePositiveIntId(body?.sourceAccountId, 'شناسه حساب مبدأ نامعتبر است')
+  const destinationAccountId = parsePositiveIntId(body?.destinationAccountId, 'شناسه حساب مقصد نامعتبر است')
 
-  const sourceAccountId = Number(rawSourceId)
-  const destinationAccountId = Number(rawDestId)
-  const amount = typeof rawAmount === 'number' ? rawAmount : Number(rawAmount)
-
-  // 1. Validate IDs
-  if (!Number.isInteger(sourceAccountId) || sourceAccountId <= 0 || !Number.isInteger(destinationAccountId) || destinationAccountId <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'شناسه حساب مبدأ و مقصد نامعتبر است' })
-  }
-
-  // 2. Rule: source and destination accounts must be different
   if (sourceAccountId === destinationAccountId) {
     throw createError({ statusCode: 400, statusMessage: 'حساب مبدأ و مقصد نمی‌توانند یکسان باشند' })
   }
 
-  // 3. Rule: amount must be greater than 0
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'مبلغ انتقال باید عددی مثبت باشد' })
-  }
+  const amount = parsePositiveAmount(body?.amount, 'مبلغ انتقال باید عددی مثبت و معتبر باشد')
+  const parsedDate = parseValidDate(body?.date, 'تاریخ انتقال نامعتبر است')
+  const description = parseOptionalText(body?.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
 
-  // 4. Validate date
-  if (!date) {
-    throw createError({ statusCode: 400, statusMessage: 'تاریخ انتقال الزامی است' })
-  }
-  const parsedDate = new Date(date)
-  if (isNaN(parsedDate.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'تاریخ انتقال نامعتبر است' })
-  }
-
-  // 5. Rule: both accounts must belong to the currently authenticated user
   const [sourceAccount, destinationAccount] = await Promise.all([
     prisma.bankAccount.findUnique({ where: { id: sourceAccountId } }),
     prisma.bankAccount.findUnique({ where: { id: destinationAccountId } })
@@ -48,22 +29,19 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'حساب مقصد یافت نشد یا متعلق به شما نیست' })
   }
 
-  // 6. Execute atomic transfer transaction with balance check
   const result = await prisma.$transaction(async (tx) => {
-    // Check balance of source account
     const sourceBalance = await getAccountCurrentBalance(sourceAccountId, tx)
     if (sourceBalance < amount) {
       throw createError({ statusCode: 400, statusMessage: 'موجودی حساب مبدأ برای این انتقال کافی نیست' })
     }
 
-    // Create source transaction (outgoing transfer)
     const sourceTx = await tx.transaction.create({
       data: {
         userId: user.id,
         bankAccountId: sourceAccountId,
         type: 'transfer',
         amount,
-        description: description?.trim() || null,
+        description,
         date: parsedDate,
         sourceAccountId,
         destinationAccountId,
@@ -71,14 +49,13 @@ export default defineEventHandler(async (event) => {
       }
     })
 
-    // Create destination transaction (incoming transfer)
     const destTx = await tx.transaction.create({
       data: {
         userId: user.id,
         bankAccountId: destinationAccountId,
         type: 'transfer',
         amount,
-        description: description?.trim() || null,
+        description,
         date: parsedDate,
         sourceAccountId,
         destinationAccountId,
@@ -103,7 +80,7 @@ export default defineEventHandler(async (event) => {
       transaction: updatedSourceTx,
       pairedTransactionId: destTx.id
     }
-  })
+  }, { isolationLevel: 'Serializable' })
 
   return result
 })

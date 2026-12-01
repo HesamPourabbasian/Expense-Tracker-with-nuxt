@@ -1,59 +1,53 @@
 import prisma from '~~/server/utils/prisma'
 import { getCashCurrentBalance } from '~~/server/utils/account'
 import { formatBalanceAdjustmentDescription } from '#shared/utils/balance'
+import {
+  parseNonNegativeAmount,
+  parseOptionalText,
+  parsePositiveAmount,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
   const body = await readBody(event)
-  const { type, amount, description, date } = body
-
-  if (!type || amount === undefined || amount === null || !date) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing required fields' })
-  }
+  const type = body?.type
 
   if (!['income', 'expense', 'balance'].includes(type)) {
     throw createError({ statusCode: 400, statusMessage: 'Type must be income, expense, or balance' })
   }
 
-  const parsedDate = new Date(date)
-  if (isNaN(parsedDate.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid date' })
-  }
+  const parsedDate = parseValidDate(body?.date, 'تاریخ نامعتبر است')
+  const description = parseOptionalText(body?.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
 
   if (type === 'balance') {
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
-      throw createError({ statusCode: 400, statusMessage: 'Balance must be a non-negative number' })
-    }
+    const targetBalance = parseNonNegativeAmount(body?.amount, 'Balance must be a valid non-negative number')
 
     return await prisma.$transaction(async (tx) => {
       const currentBalance = await getCashCurrentBalance(user.id, tx)
-      const delta = amount - currentBalance
+      const delta = targetBalance - currentBalance
 
       return await tx.cashTransaction.create({
         data: {
           userId: user.id,
           type: 'balance',
           amount: delta,
-          description: formatBalanceAdjustmentDescription(amount, description),
+          description: formatBalanceAdjustmentDescription(targetBalance, description ?? undefined),
           date: parsedDate
         }
       })
-    })
+    }, { isolationLevel: 'Serializable' })
   }
 
-  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Amount must be a positive number' })
-  }
+  const amount = parsePositiveAmount(body?.amount, 'Amount must be a positive finite number')
 
-  const transaction = await prisma.cashTransaction.create({
+  return await prisma.cashTransaction.create({
     data: {
       userId: user.id,
       type,
       amount,
-      description: description || null,
+      description,
       date: parsedDate
     }
   })
-
-  return transaction
 })

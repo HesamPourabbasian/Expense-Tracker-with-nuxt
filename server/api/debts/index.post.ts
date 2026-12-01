@@ -1,31 +1,37 @@
 import prisma from '~~/server/utils/prisma'
+import {
+  parseOptionalText,
+  parsePositiveAmount,
+  parsePositiveIntId,
+  parseRequiredText,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
   const body = await readBody(event)
-  const { person, amount, type, description, date, status, paymentMethod, bankAccountId, paymentDate } = body
+  const { type, status, paymentMethod, bankAccountId, paymentDate } = body
 
-  if (!person || !amount || !type || !date) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing required fields' })
-  }
-
+  const person = parseRequiredText(body?.person, 120, 'نام طرف حساب الزامی است', 'نام طرف حساب نباید بیشتر از ۱۲۰ کاراکتر باشد')
   if (!['I_OWE', 'OWED_TO_ME'].includes(type)) {
     throw createError({ statusCode: 400, statusMessage: 'Type must be I_OWE or OWED_TO_ME' })
   }
 
-  if (typeof amount !== 'number' || amount <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Amount must be a positive number' })
-  }
+  const amount = parsePositiveAmount(body?.amount, 'Amount must be a positive finite number')
+  const parsedDate = parseValidDate(body?.date, 'تاریخ بدهی یا طلب نامعتبر است')
+  const description = parseOptionalText(body?.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
 
   const isPaid = status === 'paid'
-  const resolvedPaymentDate = paymentDate ? new Date(paymentDate) : new Date(date)
+  const resolvedPaymentDate = paymentDate
+    ? parseValidDate(paymentDate, 'تاریخ تسویه نامعتبر است')
+    : parsedDate
 
   if (isPaid) {
     if (!paymentMethod || !['bank', 'cash'].includes(paymentMethod)) {
       throw createError({ statusCode: 400, statusMessage: 'لطفاً روش پرداخت (حساب بانکی یا نقدی) را مشخص کنید' })
     }
-    if (paymentMethod === 'bank' && (!bankAccountId || !Number.isInteger(Number(bankAccountId)))) {
-      throw createError({ statusCode: 400, statusMessage: 'لطفاً حساب بانکی را انتخاب کنید' })
+    if (paymentMethod === 'bank') {
+      parsePositiveIntId(bankAccountId, 'لطفاً حساب بانکی معتبر را انتخاب کنید')
     }
   }
 
@@ -77,9 +83,9 @@ export default defineEventHandler(async (event) => {
         person,
         amount,
         type,
-        description: description || null,
+        description,
         status: isPaid ? 'paid' : 'pending',
-        date: new Date(date),
+        date: parsedDate,
         paymentDate: isPaid ? resolvedPaymentDate : null,
         bankAccountId: targetBankAccountId,
         isCash: isPaid && paymentMethod === 'cash',

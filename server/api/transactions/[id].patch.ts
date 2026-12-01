@@ -1,13 +1,15 @@
 import prisma from '~~/server/utils/prisma'
 import { getAccountCurrentBalance } from '~~/server/utils/account'
+import {
+  parseOptionalText,
+  parsePositiveAmount,
+  parsePositiveIntId,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = Number(getRouterParam(event, 'id'))
-
-  if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'شناسه تراکنش نامعتبر است' })
-  }
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه تراکنش نامعتبر است')
 
   const body = await readBody(event)
 
@@ -123,7 +125,7 @@ export default defineEventHandler(async (event) => {
           destinationAccount: { select: { id: true, name: true, icon: true } }
         }
       })
-    })
+    }, { isolationLevel: 'Serializable' })
   }
 
   // Handle standard income/expense and balance adjustment transactions
@@ -138,15 +140,23 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Type must be income or expense' })
   }
 
-  const numAmount = amount !== undefined ? (typeof amount === 'number' ? amount : Number(amount)) : undefined
-  if (numAmount !== undefined && (!Number.isFinite(numAmount) || (!isBalanceAdjustment && numAmount <= 0))) {
-    throw createError({ statusCode: 400, statusMessage: isBalanceAdjustment ? 'مبلغ نامعتبر است' : 'مبلغ باید عددی مثبت باشد' })
+  let numAmount: number | undefined
+  if (amount !== undefined) {
+    if (isBalanceAdjustment) {
+      const parsed = typeof amount === 'number' ? amount : Number(amount)
+      if (!Number.isFinite(parsed) || Math.abs(parsed) > 1e15) {
+        throw createError({ statusCode: 400, statusMessage: 'مبلغ نامعتبر است' })
+      }
+      numAmount = parsed
+    } else {
+      numAmount = parsePositiveAmount(amount, 'مبلغ باید عددی مثبت و معتبر باشد')
+    }
   }
 
-  const parsedDate = date ? new Date(date) : undefined
-  if (parsedDate && isNaN(parsedDate.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'تاریخ نامعتبر است' })
-  }
+  const parsedDate = date !== undefined ? parseValidDate(date, 'تاریخ نامعتبر است') : undefined
+  const parsedDescription = description !== undefined
+    ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
+    : undefined
 
   return await prisma.$transaction(async (tx) => {
     const updated = await tx.transaction.update({
@@ -154,7 +164,7 @@ export default defineEventHandler(async (event) => {
       data: {
         ...(type && { type }),
         ...(numAmount !== undefined && { amount: numAmount }),
-        ...(description !== undefined && { description: description?.trim() || null }),
+        ...(parsedDescription !== undefined && { description: parsedDescription }),
         ...(parsedDate && { date: parsedDate }),
         ...(isUnnecessary !== undefined && { isUnnecessary: Boolean(isUnnecessary) })
       },

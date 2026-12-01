@@ -26,7 +26,8 @@ export function useAuth() {
 
   async function fetchUser() {
     try {
-      const data = await $fetch<User>('/api/auth/me')
+      const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
+      const data = await $fetch<User>('/api/auth/me', { headers })
       user.value = data
       return data
     } catch {

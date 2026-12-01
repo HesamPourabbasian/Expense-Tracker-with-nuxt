@@ -1,14 +1,17 @@
 import prisma from '~~/server/utils/prisma'
+import {
+  parseOptionalText,
+  parsePositiveIntId,
+  parseRequiredText,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 const VALID_CATEGORIES = new Set(['personal', 'finance', 'work', 'celebration'])
+const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = Number(getRouterParam(event, 'id'))
-
-  if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'شناسه رویداد نامعتبر است' })
-  }
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه رویداد نامعتبر است')
 
   const existing = await prisma.calendarEvent.findUnique({ where: { id } })
   if (!existing || existing.userId !== user.id) {
@@ -27,17 +30,11 @@ export default defineEventHandler(async (event) => {
   const data: Record<string, any> = {}
 
   if (body?.title !== undefined) {
-    const title = typeof body.title === 'string' ? body.title.trim() : ''
-    if (!title) {
-      throw createError({ statusCode: 400, statusMessage: 'عنوان رویداد نمی‌تواند خالی باشد' })
-    }
-    data.title = title
+    data.title = parseRequiredText(body.title, 140, 'عنوان رویداد نمی‌تواند خالی باشد', 'عنوان رویداد نباید بیشتر از ۱۴۰ کاراکتر باشد')
   }
 
   if (body?.description !== undefined) {
-    data.description = typeof body.description === 'string' && body.description.trim()
-      ? body.description.trim()
-      : null
+    data.description = parseOptionalText(body.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
   }
 
   if (body?.category !== undefined) {
@@ -50,18 +47,14 @@ export default defineEventHandler(async (event) => {
 
   if (body?.eventTime !== undefined) {
     const rawTime = typeof body.eventTime === 'string' ? body.eventTime.trim() : ''
-    if (rawTime && !/^\d{1,2}:\d{2}$/.test(rawTime)) {
-      throw createError({ statusCode: 400, statusMessage: 'فرمت ساعت نامعتبر است' })
+    if (rawTime && !TIME_RE.test(rawTime)) {
+      throw createError({ statusCode: 400, statusMessage: 'فرمت ساعت باید بین 00:00 تا 23:59 باشد' })
     }
     data.eventTime = rawTime || null
   }
 
   if (body?.date !== undefined) {
-    const parsedDate = new Date(String(body.date))
-    if (isNaN(parsedDate.getTime())) {
-      throw createError({ statusCode: 400, statusMessage: 'تاریخ نامعتبر است' })
-    }
-    data.date = parsedDate
+    data.date = parseValidDate(body.date, 'تاریخ نامعتبر است')
   }
 
   if (body?.isDone !== undefined) {

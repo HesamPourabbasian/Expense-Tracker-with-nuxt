@@ -1,9 +1,10 @@
 import prisma from '~~/server/utils/prisma'
 import { getAccountCurrentBalance } from '~~/server/utils/account'
+import { parseOptionalText, parsePositiveAmount, parsePositiveIntId, parseValidDate } from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = parseInt(getRouterParam(event, 'id')!)
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه انتقال نامعتبر است')
   const body = await readBody(event)
 
   const transaction = await prisma.transaction.findUnique({
@@ -18,18 +19,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'تراکنش یافت نشد' })
   }
 
-  const rawAmount = body.amount !== undefined ? (typeof body.amount === 'number' ? body.amount : Number(body.amount)) : transaction.amount
-  const newAmount = rawAmount
-  if (newAmount !== undefined && (!Number.isFinite(newAmount) || newAmount <= 0)) {
-    throw createError({ statusCode: 400, statusMessage: 'مبلغ انتقال باید عددی مثبت باشد' })
-  }
+  const newAmount = body?.amount !== undefined
+    ? parsePositiveAmount(body.amount, 'مبلغ انتقال باید عددی مثبت و معتبر باشد')
+    : transaction.amount
 
-  const newSourceId = body.sourceAccountId !== undefined ? Number(body.sourceAccountId) : (transaction.sourceAccountId ?? transaction.bankAccountId)
-  const newDestId = body.destinationAccountId !== undefined ? Number(body.destinationAccountId) : (transaction.destinationAccountId ?? transaction.bankAccountId)
-
-  if (!Number.isInteger(newSourceId) || newSourceId <= 0 || !Number.isInteger(newDestId) || newDestId <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'شناسه حساب مبدأ و مقصد نامعتبر است' })
-  }
+  const newSourceId = body?.sourceAccountId !== undefined
+    ? parsePositiveIntId(body.sourceAccountId, 'شناسه حساب مبدأ نامعتبر است')
+    : (transaction.sourceAccountId ?? transaction.bankAccountId)
+  const newDestId = body?.destinationAccountId !== undefined
+    ? parsePositiveIntId(body.destinationAccountId, 'شناسه حساب مقصد نامعتبر است')
+    : (transaction.destinationAccountId ?? transaction.bankAccountId)
 
   if (newSourceId === newDestId) {
     throw createError({ statusCode: 400, statusMessage: 'حساب مبدأ و مقصد نمی‌توانند یکسان باشند' })
@@ -47,12 +46,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'حساب مقصد یافت نشد یا متعلق به شما نیست' })
   }
 
-  const newDate = body.date ? new Date(body.date) : transaction.date
-  if (isNaN(newDate.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'تاریخ نامعتبر است' })
-  }
+  const newDate = body?.date !== undefined
+    ? parseValidDate(body.date, 'تاریخ نامعتبر است')
+    : transaction.date
 
-  const newDescription = body.description !== undefined ? (body.description?.trim() || null) : transaction.description
+  const newDescription = body?.description !== undefined
+    ? parseOptionalText(body.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
+    : transaction.description
 
   const pairedId = transaction.relatedTransactionId
   const pairedTx = pairedId ? await prisma.transaction.findUnique({ where: { id: pairedId } }) : null
@@ -112,5 +112,5 @@ export default defineEventHandler(async (event) => {
         destinationAccount: { select: { id: true, name: true, icon: true } }
       }
     })
-  })
+  }, { isolationLevel: 'Serializable' })
 })

@@ -1,23 +1,31 @@
 import type { H3Event } from 'h3'
 import prisma from './prisma'
-import { getSessionUserId } from './session'
+import { getVerifiedSessionId } from './session'
 
 export async function getUserFromEvent(event: H3Event) {
   if (event.context.user) return event.context.user
 
-  const userId = getSessionUserId(event)
-  if (!userId) return null
+  const sessionId = getVerifiedSessionId(event)
+  if (!sessionId) return null
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, username: true }
+  const session = await prisma.session.findUnique({
+    where: { id: sessionId },
+    include: {
+      user: { select: { id: true, username: true } }
+    }
   })
 
-  if (user) {
-    event.context.user = user
+  if (!session) return null
+
+  if (session.expiresAt <= new Date()) {
+    await prisma.session.deleteMany({ where: { id: sessionId } })
+    return null
   }
 
-  return user
+  event.context.user = session.user
+  event.context.sessionId = session.id
+
+  return session.user
 }
 
 export async function requireAuth(event: H3Event) {

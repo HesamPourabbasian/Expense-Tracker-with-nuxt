@@ -1,8 +1,14 @@
 import prisma from '~~/server/utils/prisma'
+import {
+  parseOptionalText,
+  parsePositiveAmount,
+  parsePositiveIntId,
+  parseValidDate
+} from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = parseInt(getRouterParam(event, 'id')!)
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه تراکنش نامعتبر است')
   const body = await readBody(event)
 
   const transaction = await prisma.cashTransaction.findUnique({ where: { id } })
@@ -21,25 +27,39 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Type must be income or expense' })
   }
 
-  if (amount !== undefined && (typeof amount !== 'number' || !Number.isFinite(amount) || (!isBalanceAdjustment && amount <= 0))) {
-    throw createError({ statusCode: 400, statusMessage: isBalanceAdjustment ? 'Amount must be a valid number' : 'Amount must be a positive number' })
+  let parsedAmount: number | undefined
+  if (amount !== undefined) {
+    if (isBalanceAdjustment) {
+      const num = typeof amount === 'number' ? amount : Number(amount)
+      if (!Number.isFinite(num) || Math.abs(num) > 1e15) {
+        throw createError({ statusCode: 400, statusMessage: 'Amount must be a valid finite number' })
+      }
+      parsedAmount = num
+    } else {
+      parsedAmount = parsePositiveAmount(amount, 'Amount must be a positive finite number')
+    }
   }
+
+  const parsedDate = date !== undefined ? parseValidDate(date, 'تاریخ نامعتبر است') : undefined
+  const parsedDescription = description !== undefined
+    ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
+    : undefined
 
   return await prisma.$transaction(async (tx) => {
     const updated = await tx.cashTransaction.update({
       where: { id },
       data: {
         ...(type && { type }),
-        ...(amount !== undefined && { amount }),
-        ...(description !== undefined && { description: description || null }),
-        ...(date && { date: new Date(date) })
+        ...(parsedAmount !== undefined && { amount: parsedAmount }),
+        ...(parsedDescription !== undefined && { description: parsedDescription }),
+        ...(parsedDate && { date: parsedDate })
       }
     })
 
-    if (amount !== undefined) {
+    if (parsedAmount !== undefined) {
       await tx.debt.updateMany({
         where: { cashTransactionId: id, userId: user.id },
-        data: { amount }
+        data: { amount: parsedAmount }
       })
     }
 

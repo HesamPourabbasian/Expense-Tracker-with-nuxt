@@ -1,6 +1,6 @@
-import { clearSessionCookie } from '~~/server/utils/session'
+import { revokeSession } from '~~/server/utils/session'
 
 export default defineEventHandler(async (event) => {
-  clearSessionCookie(event)
+  await revokeSession(event)
   return { success: true }
 })

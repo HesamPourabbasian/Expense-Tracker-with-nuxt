@@ -176,6 +176,6 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
-    sessionSecret: process.env.NUXT_SESSION_SECRET || 'default-secret'
+    sessionSecret: process.env.NUXT_SESSION_SECRET || ''
   }
 })

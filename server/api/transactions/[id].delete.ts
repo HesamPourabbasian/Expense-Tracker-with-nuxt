@@ -1,8 +1,9 @@
 import prisma from '~~/server/utils/prisma'
+import { parsePositiveIntId } from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
-  const id = parseInt(getRouterParam(event, 'id')!)
+  const id = parsePositiveIntId(getRouterParam(event, 'id'), 'شناسه تراکنش نامعتبر است')
 
   return await prisma.$transaction(async (tx) => {
     const transaction = await tx.transaction.findUnique({ where: { id } })
