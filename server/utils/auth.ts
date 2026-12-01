@@ -11,7 +11,7 @@ export async function getUserFromEvent(event: H3Event) {
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
     include: {
-      user: { select: { id: true, username: true } }
+      user: { select: { id: true, username: true, avatar: true } }
     }
   })
 

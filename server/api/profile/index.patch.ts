@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     return await prisma.user.update({
       where: { id: user.id },
       data: { username },
-      select: { id: true, username: true }
+      select: { id: true, username: true, avatar: true }
     })
   } catch (err: any) {
     if (err?.code === 'P2002') {

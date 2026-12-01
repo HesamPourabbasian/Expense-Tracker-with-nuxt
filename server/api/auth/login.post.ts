@@ -39,5 +39,5 @@ export default defineEventHandler(async (event) => {
   clearRateLimit(failureKey)
   await createSession(event, user.id)
 
-  return { id: user.id, username: user.username }
+  return { id: user.id, username: user.username, avatar: user.avatar }
 })

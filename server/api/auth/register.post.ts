@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
 
   const hashedPassword = await hash(password)
 
-  let user: { id: number; username: string }
+  let user: { id: number; username: string; avatar: string | null }
   try {
     user = await prisma.user.create({
       data: {
@@ -38,7 +38,8 @@ export default defineEventHandler(async (event) => {
       },
       select: {
         id: true,
-        username: true
+        username: true,
+        avatar: true
       }
     })
   } catch (err: any) {

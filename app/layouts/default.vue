@@ -82,9 +82,7 @@ function isActive(path: string) {
         <ClientOnly>
           <div class="flex items-center justify-between gap-2 rounded-[3px] border border-[#5e8ac2]/50 dark:border-slate-700 bg-[#1c3960] dark:bg-slate-900 p-2.5">
             <NuxtLink to="/profile" class="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#7aa2d4]/50 bg-[#2c5a97] text-xs font-extrabold text-[#ffd56b]">
-                {{ user?.username ? user.username.slice(0, 1).toUpperCase() : 'U' }}
-              </div>
+              <UserAvatar :username="user?.username" :avatar="user?.avatar" size="sm" />
               <div class="min-w-0">
                 <span class="block truncate text-xs font-bold text-white">{{ user?.username || 'کاربر' }}</span>
                 <p class="text-[10px] text-[#bdd5f2]">پروفایل کاربری</p>

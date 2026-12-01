@@ -10,6 +10,7 @@ export default defineEventHandler(async (event) => {
     select: {
       id: true,
       username: true,
+      avatar: true,
       createdAt: true,
       updatedAt: true,
       _count: {
@@ -41,6 +42,7 @@ export default defineEventHandler(async (event) => {
   return {
     id: profile.id,
     username: profile.username,
+    avatar: profile.avatar,
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
     stats: profile._count,

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { AVATAR_PRESETS } from '#shared/utils/avatar'
+
 interface ProfileSession {
   slot: number
   isCurrent: boolean
@@ -9,6 +11,7 @@ interface ProfileSession {
 interface ProfileResponse {
   id: number
   username: string
+  avatar: string | null
   createdAt: string
   updatedAt: string
   stats: {
@@ -52,6 +55,85 @@ const savingPassword = ref(false)
 const passwordError = ref('')
 
 const revokingSessions = ref(false)
+const savingAvatar = ref(false)
+const avatarFileInput = ref<HTMLInputElement | null>(null)
+
+async function saveAvatarValue(nextAvatar: string | null, successMessage: string) {
+  savingAvatar.value = true
+  try {
+    const updated = await $fetch<{ id: number; username: string; avatar: string | null }>('/api/profile/avatar', {
+      method: 'PATCH',
+      body: { avatar: nextAvatar }
+    })
+    user.value = updated
+    if (profile.value) {
+      profile.value.avatar = updated.avatar
+    }
+    toast.success(successMessage)
+  } catch (err: any) {
+    toast.error(err.data?.statusMessage || 'خطا در تغییر آواتار')
+  } finally {
+    savingAvatar.value = false
+  }
+}
+
+function resizeImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const targetSize = 256
+        const canvas = document.createElement('canvas')
+        canvas.width = targetSize
+        canvas.height = targetSize
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('Canvas unavailable')
+
+        const minSide = Math.min(img.width, img.height)
+        const sx = (img.width - minSide) / 2
+        const sy = (img.height - minSide) / 2
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize)
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86)
+        resolve(dataUrl)
+      } catch (err) {
+        reject(err)
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      reject(new Error('Invalid image'))
+    }
+    img.src = objectUrl
+  })
+}
+
+async function handleAvatarFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    toast.error('فقط تصاویر PNG، JPEG یا WebP پشتیبانی می‌شوند')
+    return
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    toast.error('حجم فایل انتخاب‌شده نباید بیشتر از ۵ مگابایت باشد')
+    return
+  }
+
+  try {
+    const dataUrl = await resizeImageToDataUrl(file)
+    await saveAvatarValue(dataUrl, 'تصویر آواتار با موفقیت ذخیره شد')
+  } catch {
+    toast.error('امکان پردازش تصویر انتخاب‌شده وجود ندارد')
+  }
+}
 
 function formatDateTime(value: string) {
   const datePart = toJalali(value)
@@ -176,9 +258,7 @@ const otherSessionsCount = computed(() =>
 
       <div v-else-if="profile" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-4">
-          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[4px] border-2 border-[#7aa2d4] bg-gradient-to-b from-[#4f81be] to-[#2c5a97] text-2xl font-black text-[#ffd56b] shadow-sm">
-            {{ profile.username.slice(0, 1).toUpperCase() }}
-          </div>
+          <UserAvatar :username="profile.username" :avatar="user?.avatar ?? profile.avatar" size="lg" />
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-lg sm:text-xl font-extrabold text-[#14335c] dark:text-white" dir="ltr">
@@ -219,6 +299,73 @@ const otherSessionsCount = computed(() =>
         <div class="min-w-0">
           <p class="truncate text-[11px] font-bold text-[#516680] dark:text-slate-400">{{ item.label }}</p>
           <p class="money text-sm font-black text-[#14335c] dark:text-white">{{ formatNumber(item.value) }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Avatar Selection & Upload Panel -->
+    <section v-if="profile" class="classic-panel">
+      <div class="classic-panel-header">
+        <span>تغییر آواتار پروفایل</span>
+        <span class="text-[11px] text-[#d7e6f9]">تصویر دلخواه یا طرح آماده</span>
+      </div>
+      <div class="flex flex-col gap-5 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-4">
+          <UserAvatar :username="profile.username" :avatar="user?.avatar ?? profile.avatar" size="lg" />
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-[#14335c] dark:text-white">آواتار فعلی حساب</p>
+            <p class="mt-0.5 text-[11px] text-[#516680] dark:text-slate-400">
+              می‌توانید یک تصویر از دستگاه خود آپلود کنید یا یکی از طرح‌های آماده را انتخاب نمایید.
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <input
+                ref="avatarFileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+                @change="handleAvatarFileChange"
+              >
+              <button
+                type="button"
+                :disabled="savingAvatar"
+                @click="avatarFileInput?.click()"
+                class="primary-button text-xs"
+              >
+                <Icon :name="savingAvatar ? 'lucide:loader-2' : 'lucide:upload'" class="h-3.5 w-3.5" :class="savingAvatar ? 'animate-spin' : ''" />
+                آپلود تصویر دلخواه
+              </button>
+              <button
+                v-if="user?.avatar ?? profile.avatar"
+                type="button"
+                :disabled="savingAvatar"
+                @click="saveAvatarValue(null, 'آواتار به حالت پیش‌فرض بازنشانی شد')"
+                class="secondary-button text-xs"
+              >
+                <Icon name="lucide:rotate-ccw" class="h-3.5 w-3.5" />
+                حالت پیش‌فرض
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            v-for="preset in AVATAR_PRESETS"
+            :key="preset.id"
+            type="button"
+            :disabled="savingAvatar"
+            @click="saveAvatarValue(preset.id, `طرح آواتار «${preset.label}» انتخاب شد`)"
+            class="group flex flex-col items-center gap-1 rounded-[4px] border p-1.5 transition"
+            :class="(user?.avatar ?? profile.avatar) === preset.id
+              ? 'border-[#2c5d9b] bg-[#eef4fb] dark:border-primary-400 dark:bg-slate-800 ring-2 ring-[#2c5d9b]/25'
+              : 'border-[#d4e0ee] dark:border-slate-700 hover:border-[#7aa2d4] dark:hover:border-slate-500'"
+            :title="preset.label"
+          >
+            <UserAvatar :username="profile.username" :avatar="preset.id" size="md" />
+            <span class="text-[10px] font-bold text-[#516680] dark:text-slate-400 group-hover:text-[#14335c] dark:group-hover:text-white">
+              {{ preset.label }}
+            </span>
+          </button>
         </div>
       </div>
     </section>
