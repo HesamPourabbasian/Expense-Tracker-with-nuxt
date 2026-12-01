@@ -32,9 +32,9 @@ let cache: MarketPricesResponse | null = null
 let cacheExpiresAt = 0
 
 const FALLBACK_RATES: MarketRate[] = [
-  { id: 'usd', name: 'دلار آمریکا', symbol: 'USD', price: 2233000, priceToman: 223300, change24h: 0.13, trend: 'up', icon: 'tabler:currency-dollar', color: 'emerald' },
-  { id: 'eur', name: 'یورو', symbol: 'EUR', price: 2601600, priceToman: 260160, change24h: 0.03, trend: 'up', icon: 'tabler:currency-euro', color: 'blue' },
-  { id: 'try', name: 'لیر ترکیه', symbol: 'TRY', price: 46900, priceToman: 4690, change24h: 0.21, trend: 'up', icon: 'tabler:currency-lira', color: 'rose' },
+  { id: 'usd', name: 'دلار آمریکا', symbol: 'USD', price: 2233000, priceToman: 223300, change24h: 0.13, trend: 'up', icon: 'flag:usd', color: 'emerald' },
+  { id: 'eur', name: 'یورو', symbol: 'EUR', price: 2601600, priceToman: 260160, change24h: 0.03, trend: 'up', icon: 'flag:eur', color: 'blue' },
+  { id: 'try', name: 'لیر ترکیه', symbol: 'TRY', price: 46900, priceToman: 4690, change24h: 0.21, trend: 'up', icon: 'flag:try', color: 'rose' },
   { id: 'usdt', name: 'تتر', symbol: 'USDT', price: 2239910, priceToman: 223991, change24h: -1.07, trend: 'down', icon: 'tabler:currency-tether', color: 'teal' },
   { id: 'gold18k', name: 'طلای ۱۸ عیار', symbol: 'گرم طلا', price: 231146000, priceToman: 23114600, change24h: -1.03, trend: 'down', icon: 'lucide:gem', color: 'amber' }
 ]
@@ -93,7 +93,7 @@ export default defineEventHandler(async (): Promise<MarketPricesResponse> => {
           priceToman: Math.round(usd.price / 10),
           change24h: usd.change24h,
           trend: usd.trend,
-          icon: 'tabler:currency-dollar',
+          icon: 'flag:usd',
           color: 'emerald'
         })
       }
@@ -107,7 +107,7 @@ export default defineEventHandler(async (): Promise<MarketPricesResponse> => {
           priceToman: Math.round(eur.price / 10),
           change24h: eur.change24h,
           trend: eur.trend,
-          icon: 'tabler:currency-euro',
+          icon: 'flag:eur',
           color: 'blue'
         })
       }
@@ -121,7 +121,7 @@ export default defineEventHandler(async (): Promise<MarketPricesResponse> => {
           priceToman: Math.round(tryRate.price / 10),
           change24h: tryRate.change24h,
           trend: tryRate.trend,
-          icon: 'tabler:currency-lira',
+          icon: 'flag:try',
           color: 'rose'
         })
       }

@@ -46,20 +46,20 @@ export interface MarketOverviewResponse {
 }
 
 const TGJU_CURRENCY_DEFS = [
-  { key: 'price_dollar_rl', id: 'usd', name: 'دلار آمریکا', symbol: 'USD', icon: 'tabler:currency-dollar' },
-  { key: 'price_eur', id: 'eur', name: 'یورو', symbol: 'EUR', icon: 'tabler:currency-euro' },
-  { key: 'price_gbp', id: 'gbp', name: 'پوند انگلیس', symbol: 'GBP', icon: 'tabler:currency-pound' },
-  { key: 'price_aed', id: 'aed', name: 'درهم امارات', symbol: 'AED', icon: 'tabler:currency-riyal' },
-  { key: 'price_try', id: 'try', name: 'لیر ترکیه', symbol: 'TRY', icon: 'tabler:currency-lira' },
-  { key: 'price_cad', id: 'cad', name: 'دلار کانادا', symbol: 'CAD', icon: 'tabler:currency-dollar' },
-  { key: 'price_aud', id: 'aud', name: 'دلار استرالیا', symbol: 'AUD', icon: 'tabler:currency-dollar' },
-  { key: 'price_chf', id: 'chf', name: 'فرانک سوئیس', symbol: 'CHF', icon: 'tabler:coin' },
-  { key: 'price_cny', id: 'cny', name: 'یوان چین', symbol: 'CNY', icon: 'tabler:currency-yuan' },
-  { key: 'price_sar', id: 'sar', name: 'ریال عربستان', symbol: 'SAR', icon: 'tabler:currency-riyal' },
-  { key: 'price_rub', id: 'rub', name: 'روبل روسیه', symbol: 'RUB', icon: 'tabler:coin' },
-  { key: 'price_kwd', id: 'kwd', name: 'دینار کویت', symbol: 'KWD', icon: 'tabler:coin' },
-  { key: 'price_iqd', id: 'iqd', name: 'دینار عراق', symbol: 'IQD', icon: 'tabler:coin' },
-  { key: 'price_jpy', id: 'jpy', name: '۱۰۰ ین ژاپن', symbol: 'JPY', icon: 'tabler:currency-yen' }
+  { key: 'price_dollar_rl', id: 'usd', name: 'دلار آمریکا', symbol: 'USD', icon: 'flag:usd' },
+  { key: 'price_eur', id: 'eur', name: 'یورو', symbol: 'EUR', icon: 'flag:eur' },
+  { key: 'price_gbp', id: 'gbp', name: 'پوند انگلیس', symbol: 'GBP', icon: 'flag:gbp' },
+  { key: 'price_aed', id: 'aed', name: 'درهم امارات', symbol: 'AED', icon: 'flag:aed' },
+  { key: 'price_try', id: 'try', name: 'لیر ترکیه', symbol: 'TRY', icon: 'flag:try' },
+  { key: 'price_cad', id: 'cad', name: 'دلار کانادا', symbol: 'CAD', icon: 'flag:cad' },
+  { key: 'price_aud', id: 'aud', name: 'دلار استرالیا', symbol: 'AUD', icon: 'flag:aud' },
+  { key: 'price_chf', id: 'chf', name: 'فرانک سوئیس', symbol: 'CHF', icon: 'flag:chf' },
+  { key: 'price_cny', id: 'cny', name: 'یوان چین', symbol: 'CNY', icon: 'flag:cny' },
+  { key: 'price_sar', id: 'sar', name: 'ریال عربستان', symbol: 'SAR', icon: 'flag:sar' },
+  { key: 'price_rub', id: 'rub', name: 'روبل روسیه', symbol: 'RUB', icon: 'flag:rub' },
+  { key: 'price_kwd', id: 'kwd', name: 'دینار کویت', symbol: 'KWD', icon: 'flag:kwd' },
+  { key: 'price_iqd', id: 'iqd', name: 'دینار عراق', symbol: 'IQD', icon: 'flag:iqd' },
+  { key: 'price_jpy', id: 'jpy', name: '۱۰۰ ین ژاپن', symbol: 'JPY', icon: 'flag:jpy' }
 ] as const
 
 const TGJU_GOLD_COIN_DEFS: ReadonlyArray<{

@@ -18,6 +18,10 @@ export default defineNuxtConfig({
       {
         prefix: 'bank',
         dir: resolve('./app/assets/icons/banks')
+      },
+      {
+        prefix: 'flag',
+        dir: resolve('./app/assets/icons/flags')
       }
     ],
     clientBundle: {

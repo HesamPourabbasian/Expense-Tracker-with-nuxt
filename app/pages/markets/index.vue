@@ -228,8 +228,16 @@ async function handleForceRefresh() {
               >
                 <td class="px-4 py-3">
                   <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#b6c7dc] dark:border-slate-700 bg-[#eef4fb] dark:bg-slate-800 text-[#2c5d9b] dark:text-primary-400">
-                      <Icon :name="item.icon" class="h-4 w-4" />
+                    <div
+                      class="flex h-8 w-9 shrink-0 items-center justify-center rounded-[3px] border border-[#b6c7dc] dark:border-slate-700 bg-[#eef4fb] dark:bg-slate-800 text-[#2c5d9b] dark:text-primary-400"
+                    >
+                      <Icon
+                        :name="item.icon"
+                        :mode="item.icon.startsWith('flag:') ? 'svg' : undefined"
+                        :class="item.icon.startsWith('flag:')
+                          ? 'h-[18px] w-[25px] rounded-[2px] border border-slate-300/80 dark:border-slate-600/80 shadow-2xs'
+                          : 'h-4 w-4'"
+                      />
                     </div>
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">

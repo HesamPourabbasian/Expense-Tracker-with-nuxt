@@ -249,7 +249,13 @@ async function handleTransferCreated() {
           >
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2 min-w-0">
-                <Icon :name="rate.icon" class="h-4 w-4 shrink-0 text-[#2c5d9b] dark:text-primary-400" />
+                <Icon
+                  :name="rate.icon"
+                  :mode="rate.icon.startsWith('flag:') ? 'svg' : undefined"
+                  :class="rate.icon.startsWith('flag:')
+                    ? 'h-[18px] w-[25px] shrink-0 rounded-[2px] border border-slate-300/80 dark:border-slate-600/80 shadow-2xs'
+                    : 'h-4 w-4 shrink-0 text-[#2c5d9b] dark:text-primary-400'"
+                />
                 <div class="min-w-0">
                   <h3 class="truncate text-xs font-extrabold text-[#14335c] dark:text-slate-200">{{ rate.name }}</h3>
                   <span class="text-[10px] font-bold text-[#516680] dark:text-slate-400 uppercase">{{ rate.symbol }}</span>
