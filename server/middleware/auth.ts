@@ -5,6 +5,7 @@ export default defineEventHandler(async (event) => {
 
   if (
     path.startsWith('/api/auth/login') ||
+    path.startsWith('/api/auth/register') ||
     path.startsWith('/api/auth/logout') ||
     path.startsWith('/api/auth/me') ||
     path.startsWith('/api/_nuxt_icon')

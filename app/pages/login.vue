@@ -1,25 +1,62 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 
-const { login, loading } = useAuth()
+const { login, register, loading } = useAuth()
 const toast = useToast()
+
+const mode = ref<'login' | 'register'>('login')
 
 const form = reactive({
   username: '',
-  password: ''
+  password: '',
+  confirmPassword: ''
 })
 
 const error = ref('')
 
-async function handleLogin() {
+function switchMode(nextMode: 'login' | 'register') {
+  if (mode.value === nextMode) return
+  mode.value = nextMode
   error.value = ''
-  if (!form.username || !form.password) {
+  form.password = ''
+  form.confirmPassword = ''
+}
+
+async function handleSubmit() {
+  error.value = ''
+  const username = form.username.trim()
+
+  if (!username || !form.password) {
     error.value = 'نام کاربری و رمز عبور را وارد کنید'
     return
   }
 
+  if (mode.value === 'register') {
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+      error.value = 'نام کاربری باید ۳ تا ۳۲ کاراکتر و با حروف انگلیسی یا اعداد باشد'
+      return
+    }
+    if (form.password.length < 8) {
+      error.value = 'رمز عبور باید حداقل ۸ کاراکتر باشد'
+      return
+    }
+    if (form.password !== form.confirmPassword) {
+      error.value = 'رمز عبور و تکرار آن یکسان نیستند'
+      return
+    }
+
+    try {
+      await register(username, form.password)
+      toast.success('ثبت‌نام با موفقیت انجام شد')
+      navigateTo('/')
+    } catch (e: any) {
+      error.value = e.data?.statusMessage || 'خطا در ثبت‌نام'
+    }
+    return
+  }
+
   try {
-    await login(form.username, form.password)
+    await login(username, form.password)
     toast.success('ورود موفقیت‌آمیز بود')
     navigateTo('/')
   } catch (e: any) {
@@ -49,7 +86,7 @@ async function handleLogin() {
           <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-white dark:bg-[#121c2e]">
             <div>
               <!-- Brand Header -->
-              <div class="mb-7 flex items-center justify-between gap-3">
+              <div class="mb-5 flex items-center justify-between gap-3">
                 <div>
                   <h1 class="text-xl font-extrabold text-[#14335c] dark:text-white">خرج‌یار</h1>
                   <p class="mt-0.5 text-[11px] font-bold text-[#64748b] dark:text-slate-400">سامانه مدیریت یکپارچه امور مالی</p>
@@ -57,7 +94,31 @@ async function handleLogin() {
                 <BrandLogo size="md" />
               </div>
 
-              <form @submit.prevent="handleLogin" class="space-y-3.5">
+              <!-- Classic Auth Mode Switcher -->
+              <div class="mb-5 grid grid-cols-2 rounded-[5px] border border-[#b6c7dc] dark:border-slate-700 bg-[#eef4fb] dark:bg-slate-900 p-1">
+                <button
+                  type="button"
+                  @click="switchMode('login')"
+                  class="rounded-[4px] py-2 text-xs transition"
+                  :class="mode === 'login'
+                    ? 'bg-[#06187c] font-bold text-white shadow-xs'
+                    : 'font-semibold text-[#395577] dark:text-slate-400 hover:text-[#14335c] dark:hover:text-white'"
+                >
+                  ورود به سامانه
+                </button>
+                <button
+                  type="button"
+                  @click="switchMode('register')"
+                  class="rounded-[4px] py-2 text-xs transition"
+                  :class="mode === 'register'
+                    ? 'bg-[#06187c] font-bold text-white shadow-xs'
+                    : 'font-semibold text-[#395577] dark:text-slate-400 hover:text-[#14335c] dark:hover:text-white'"
+                >
+                  ثبت‌نام کاربر جدید
+                </button>
+              </div>
+
+              <form @submit.prevent="handleSubmit" class="space-y-3.5">
                 <div v-if="error" class="rounded-[4px] border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-3 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-300">
                   {{ error }}
                 </div>
@@ -69,7 +130,8 @@ async function handleLogin() {
                     type="text"
                     autocomplete="username"
                     autofocus
-                    class="w-full rounded-[6px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pr-9 pl-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition focus:border-[#0a238a] focus:ring-2 focus:ring-[#0a238a]/15"
+                    dir="ltr"
+                    class="w-full rounded-[6px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pr-9 pl-3 py-2.5 text-right text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition focus:border-[#0a238a] focus:ring-2 focus:ring-[#0a238a]/15"
                     placeholder="نام کاربری"
                   />
                 </div>
@@ -79,11 +141,26 @@ async function handleLogin() {
                   <input
                     v-model="form.password"
                     type="password"
-                    autocomplete="current-password"
+                    :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
                     class="w-full rounded-[6px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pr-9 pl-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition focus:border-[#0a238a] focus:ring-2 focus:ring-[#0a238a]/15"
                     placeholder="رمز عبور"
                   />
                 </div>
+
+                <div v-if="mode === 'register'" class="relative">
+                  <Icon name="lucide:shield-check" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    v-model="form.confirmPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    class="w-full rounded-[6px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pr-9 pl-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition focus:border-[#0a238a] focus:ring-2 focus:ring-[#0a238a]/15"
+                    placeholder="تکرار رمز عبور"
+                  />
+                </div>
+
+                <p v-if="mode === 'register'" class="text-[11px] font-medium text-[#516680] dark:text-slate-400">
+                  نام کاربری انگلیسی (حداقل ۳ کاراکتر) و رمز عبور حداقل ۸ کاراکتر باشد.
+                </p>
 
                 <button
                   type="submit"
@@ -92,15 +169,15 @@ async function handleLogin() {
                 >
                   <span v-if="loading" class="flex items-center gap-2">
                     <Icon name="lucide:loader-2" class="h-4 w-4 animate-spin" />
-                    در حال ورود...
+                    {{ mode === 'register' ? 'در حال ثبت‌نام...' : 'در حال ورود...' }}
                   </span>
-                  <span v-else>ورود به سامانه</span>
+                  <span v-else>{{ mode === 'register' ? 'ایجاد حساب و ورود به سامانه' : 'ورود به سامانه' }}</span>
                 </button>
               </form>
             </div>
 
             <p class="mt-6 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
-              دسترسی اختصاصی با حساب کاربری ثبت‌شده
+              {{ mode === 'register' ? 'حساب شما بلافاصله ایجاد شده و داده‌ها کاملاً مجزا نگهداری می‌شوند' : 'دسترسی اختصاصی با حساب کاربری ثبت‌شده' }}
             </p>
           </div>
 

@@ -18,6 +18,20 @@ export function useAuth() {
     }
   }
 
+  async function register(username: string, password: string) {
+    loading.value = true
+    try {
+      const data = await $fetch<User>('/api/auth/register', {
+        method: 'POST',
+        body: { username, password }
+      })
+      user.value = data
+      return data
+    } finally {
+      loading.value = false
+    }
+  }
+
   async function logout() {
     await $fetch('/api/auth/logout', { method: 'POST' })
     user.value = null
@@ -36,5 +50,5 @@ export function useAuth() {
     }
   }
 
-  return { user, loading, login, logout, fetchUser }
+  return { user, loading, login, register, logout, fetchUser }
 }
