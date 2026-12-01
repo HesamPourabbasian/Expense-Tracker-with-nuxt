@@ -32,9 +32,7 @@ function isActive(path: string) {
     <aside class="hidden border-l border-slate-800/90 bg-[var(--sidebar-bg)] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-2xl shadow-slate-950/30 transition-colors duration-200">
       <div class="flex h-20 items-center justify-between border-b border-slate-800/80 px-5">
         <NuxtLink to="/" class="flex items-center gap-3 group">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-primary-600 to-primary-400 text-white shadow-md shadow-primary-500/25 ring-1 ring-white/20 transition-transform group-hover:scale-105">
-            <Icon name="lucide:wallet-cards" class="h-6 w-6" />
-          </div>
+          <BrandLogo size="md" class="transition-transform group-hover:scale-105" />
           <div>
             <h1 class="text-base font-extrabold tracking-tight text-white">خرج‌یار</h1>
             <p class="text-[11px] font-medium text-primary-400/90">مدیریت هوشمند مالی</p>
@@ -100,9 +98,7 @@ function isActive(path: string) {
     <header class="fixed inset-x-0 top-9 z-50 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 text-slate-900 dark:text-white lg:hidden transform-gpu backdrop-blur-md">
       <div class="flex h-16 items-center justify-between px-4">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary-600 to-primary-400 text-white shadow-sm">
-            <Icon name="lucide:wallet-cards" class="h-5 w-5" />
-          </div>
+          <BrandLogo size="sm" />
           <div>
             <h1 class="text-sm font-extrabold leading-tight text-slate-900 dark:text-white">خرج‌یار</h1>
             <p class="text-[11px] font-semibold text-primary-700 dark:text-primary-400">{{ currentSectionLabel }}</p>

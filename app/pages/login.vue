@@ -37,8 +37,8 @@ async function handleLogin() {
 
     <div class="relative z-10 w-full max-w-md">
       <div class="mb-8 text-center">
-        <div class="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary-600 to-primary-400 text-white shadow-xl shadow-primary-500/25 ring-1 ring-white/20">
-          <Icon name="lucide:wallet-cards" class="h-8 w-8" />
+        <div class="mb-5 inline-flex justify-center">
+          <BrandLogo size="lg" class="drop-shadow-xl" />
         </div>
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">خرج‌یار</h1>
         <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">سامانه مدرن مدیریت دارایی و زندگی مالی شما</p>
