@@ -69,8 +69,12 @@ async function copyValue(text: string, label: string) {
       </div>
       <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-4">
-          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[4px] border-2 border-[#7aa2d4] bg-gradient-to-b from-[#4f81be] to-[#2c5a97] text-xl font-black text-white shadow-sm">
-            HP
+          <div class="h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-[4px] border-2 border-[#7aa2d4] bg-[#eef4fb] dark:bg-slate-800 shadow-sm">
+            <img
+              src="/developer-avatar.jpg"
+              alt="حسام پورعباسیان"
+              class="h-full w-full object-cover object-center"
+            >
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
