@@ -175,7 +175,7 @@ async function deleteTrade(id: number) {
         <div v-for="item in 3" :key="item" class="h-44 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
       </div>
       <div v-else-if="holdingsWithMarket.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <article v-for="holding in holdingsWithMarket" :key="holding.symbol" class="surface p-6">
+        <article v-for="holding in holdingsWithMarket" :key="holding.symbol" class="surface-interactive p-6">
           <div class="flex items-start justify-between gap-4">
             <div class="flex min-w-0 items-center gap-3.5">
               <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100/90 dark:bg-slate-800 shadow-xs">
@@ -217,6 +217,10 @@ async function deleteTrade(id: number) {
         </div>
         <h3 class="font-bold text-slate-800 dark:text-slate-200">هنوز رمزارزی در سبد نیست</h3>
         <p class="mt-1 text-xs text-slate-400">با ثبت اولین خرید، سبد دارایی دیجیتال شما ساخته می‌شود.</p>
+        <button class="primary-button mt-5" @click="showTradeModal = true">
+          <Icon name="lucide:plus" class="h-4 w-4" />
+          ثبت اولین معامله
+        </button>
       </div>
     </section>
 

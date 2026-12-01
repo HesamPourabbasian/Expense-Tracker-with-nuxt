@@ -8,17 +8,30 @@ const toast = useToast()
 const showTransactionModal = ref(false)
 const editTransaction = ref<CashTransaction | null>(null)
 const filterType = ref<string>('')
+const searchQuery = ref('')
 
 const { data: allTransactions, status, refresh } = await useFetch<CashTransaction[]>('/api/cash/transactions')
 
-const transactions = computed(() => filterType.value
-  ? allTransactions.value?.filter(transaction => transaction.type === filterType.value)
-  : allTransactions.value)
+const transactions = computed(() => {
+  const list = allTransactions.value || []
+  const byType = filterType.value ? list.filter(t => t.type === filterType.value) : list
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return byType
+  return byType.filter(t => (t.description || '').toLowerCase().includes(q))
+})
 
 const balance = computed(() => {
   if (!allTransactions.value) return 0
   return calculateCashBalance(allTransactions.value)
 })
+
+const totalCashIncome = computed(() =>
+  (allTransactions.value || []).filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0)
+)
+
+const totalCashExpense = computed(() =>
+  (allTransactions.value || []).filter(t => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0)
+)
 
 async function deleteTransaction(id: number) {
   if (!confirm('آیا مطمئن هستید؟')) return
@@ -50,9 +63,7 @@ async function handleUpdated() {
       <div class="min-w-0">
         <p class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">پول نقد فیزیکی</p>
         <h1 class="page-heading">کیف پول نقدی</h1>
-        <p class="text-xs sm:text-sm font-medium mt-1" :class="balance >= 0 ? 'text-slate-500 dark:text-slate-400' : 'text-rose-600 dark:text-rose-400'">
-          موجودی نقد: <bdi class="money font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(balance) }}</bdi>
-        </p>
+        <p class="page-kicker">گردش اسکناس، وجوه دستی و تنظیم موجودی نقدی.</p>
       </div>
       <button
         @click="showTransactionModal = true"
@@ -63,24 +74,75 @@ async function handleUpdated() {
       </button>
     </div>
 
-    <!-- Filter -->
-    <div class="segmented">
-      <button
-        @click="filterType = ''"
-        :class="!filterType ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-      >همه</button>
-      <button
-        @click="filterType = 'income'"
-        :class="filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-      >درآمد</button>
-      <button
-        @click="filterType = 'expense'"
-        :class="filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-      >هزینه</button>
-      <button
-        @click="filterType = 'balance'"
-        :class="filterType === 'balance' ? 'bg-sky-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
-      >موجودی</button>
+    <!-- Cash KPI Strip -->
+    <section class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div class="surface p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">موجودی نقد فعلی</p>
+          <p class="money mt-1.5 text-lg sm:text-xl font-black" :class="balance >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'">
+            {{ formatCurrency(balance) }}
+          </p>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
+          <Icon name="lucide:wallet" class="h-5 w-5" />
+        </div>
+      </div>
+
+      <div class="surface p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">کل ورودی نقدی</p>
+          <p class="money mt-1.5 text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400">
+            {{ formatCurrency(totalCashIncome) }}
+          </p>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+          <Icon name="lucide:arrow-down-left" class="h-5 w-5" />
+        </div>
+      </div>
+
+      <div class="surface p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">کل خروجی نقدی</p>
+          <p class="money mt-1.5 text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400">
+            {{ formatCurrency(totalCashExpense) }}
+          </p>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+          <Icon name="lucide:arrow-up-right" class="h-5 w-5" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="segmented">
+        <button
+          @click="filterType = ''"
+          :class="!filterType ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+        >همه</button>
+        <button
+          @click="filterType = 'income'"
+          :class="filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+        >درآمد</button>
+        <button
+          @click="filterType = 'expense'"
+          :class="filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+        >هزینه</button>
+        <button
+          @click="filterType = 'balance'"
+          :class="filterType === 'balance' ? 'bg-sky-600 text-white shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+        >موجودی</button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <Icon name="lucide:search" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          v-model="searchQuery"
+          type="text"
+          class="form-control pr-10 text-xs"
+          placeholder="جستجو در تراکنش‌های نقدی..."
+        />
+      </div>
     </div>
 
     <div v-if="status === 'pending'" class="empty-state">
@@ -159,6 +221,10 @@ async function handleUpdated() {
       </div>
       <h3 class="font-bold text-slate-800 dark:text-slate-200">تراکنش نقدی ثبت نشده</h3>
       <p class="mt-1 text-xs text-slate-400">گردش پول نقد و اسکناس‌های خود را اینجا ثبت کن.</p>
+      <button v-if="!filterType && !searchQuery" @click="showTransactionModal = true" class="primary-button mt-5">
+        <Icon name="lucide:plus" class="w-4 h-4" />
+        ثبت اولین تراکنش نقدی
+      </button>
     </div>
 
     <CashTransactionModal v-if="showTransactionModal" :current-balance="balance" @close="showTransactionModal = false" @created="handleCreated" />

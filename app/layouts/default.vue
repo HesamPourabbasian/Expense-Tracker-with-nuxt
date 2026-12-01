@@ -13,9 +13,13 @@ const navItems = [
   { to: '/accounts', label: 'حساب‌ها', mobileLabel: 'حساب', icon: 'lucide:landmark' },
   { to: '/cash', label: 'نقدی', mobileLabel: 'نقدی', icon: 'lucide:wallet' },
   { to: '/debts', label: 'بدهی‌ها', mobileLabel: 'بدهی', icon: 'lucide:hand-coins' },
-  { to: '/todos', label: 'برنامه روزانه', mobileLabel: 'روزانه', icon: 'lucide:check-square-2' },
   { to: '/crypto', label: 'رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' }
 ]
+
+const currentSectionLabel = computed(() => {
+  const active = navItems.find(item => isActive(item.to))
+  return active?.label || 'داشبورد'
+})
 
 function isActive(path: string) {
   return path === '/' ? route.path === '/' : route.path.startsWith(path)
@@ -23,54 +27,65 @@ function isActive(path: string) {
 </script>
 
 <template>
-  <div class="min-h-[calc(100dvh-2.25rem)] bg-slate-50 dark:bg-[#090e17] text-slate-900 dark:text-slate-100">
+  <div class="min-h-[calc(100dvh-2.25rem)] bg-[var(--canvas)] text-slate-900 dark:text-slate-100">
     <!-- Desktop Sidebar -->
-    <aside class="hidden border-l border-slate-800 bg-[#090e17] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-xl">
-      <div class="flex h-20 items-center justify-between border-b border-slate-800/80 px-6">
-        <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/20 ring-1 ring-white/20">
+    <aside class="hidden border-l border-slate-800/90 bg-[#080d16] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-2xl shadow-slate-950/30">
+      <div class="flex h-20 items-center justify-between border-b border-slate-800/80 px-5">
+        <NuxtLink to="/" class="flex items-center gap-3 group">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white shadow-md shadow-emerald-500/20 ring-1 ring-white/20 transition-transform group-hover:scale-105">
             <Icon name="lucide:wallet-cards" class="h-6 w-6" />
           </div>
           <div>
             <h1 class="text-base font-extrabold tracking-tight text-white">خرج‌یار</h1>
-            <p class="text-[11px] font-medium text-emerald-400/90">مدیریت مالی شخصی</p>
+            <p class="text-[11px] font-medium text-emerald-400/90">مدیریت هوشمند مالی</p>
           </div>
-        </div>
+        </NuxtLink>
         <ThemeToggle />
       </div>
 
-      <nav class="flex-1 space-y-1.5 px-3.5 py-6">
+      <div class="px-5 pt-5 pb-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">ناوبری اصلی</span>
+      </div>
+
+      <nav class="flex-1 space-y-1 px-3.5 pb-6">
         <NuxtLink
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="group flex min-h-11 items-center gap-3.5 px-4 text-sm font-medium rounded-xl transition-all"
-          :class="isActive(item.to) 
-            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 font-semibold border border-emerald-500/30 shadow-sm' 
-            : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+          class="group relative flex min-h-11 items-center justify-between px-3.5 text-sm font-medium rounded-xl transition-all duration-150"
+          :class="isActive(item.to)
+            ? 'bg-gradient-to-l from-emerald-500/20 via-emerald-500/10 to-transparent text-emerald-300 font-bold border border-emerald-500/25 shadow-sm'
+            : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'"
         >
-          <Icon 
-            :name="item.icon" 
-            class="w-5 h-5 transition-transform group-hover:scale-110" 
-            :class="isActive(item.to) ? 'text-emerald-400' : 'text-slate-400 group-hover:text-slate-200'" 
+          <span class="flex items-center gap-3">
+            <Icon
+              :name="item.icon"
+              class="w-5 h-5 transition-transform duration-150 group-hover:scale-110"
+              :class="isActive(item.to) ? 'text-emerald-400' : 'text-slate-400 group-hover:text-slate-200'"
+            />
+            <span>{{ item.label }}</span>
+          </span>
+          <span
+            v-if="isActive(item.to)"
+            class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
           />
-          {{ item.label }}
         </NuxtLink>
       </nav>
 
       <div class="border-t border-slate-800/80 p-4">
         <ClientOnly>
-          <div class="flex items-center justify-between rounded-xl bg-slate-900/80 border border-slate-800/80 p-3">
+          <div class="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800/90 p-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-xs ring-1 ring-emerald-500/30">
+              <div class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 font-bold text-xs ring-1 ring-emerald-500/30">
                 {{ user?.username ? user.username.slice(0, 1).toUpperCase() : 'U' }}
+                <span class="absolute -bottom-0.5 -left-0.5 h-2.5 w-2.5 rounded-full border-2 border-slate-900 bg-emerald-400" />
               </div>
               <div class="min-w-0">
-                <span class="block truncate text-xs font-semibold text-slate-200">{{ user?.username || 'کاربر' }}</span>
-                <p class="text-[11px] text-slate-400">کاربر فعال</p>
+                <span class="block truncate text-xs font-bold text-slate-100">{{ user?.username || 'کاربر' }}</span>
+                <p class="text-[11px] text-slate-400">حساب فعال</p>
               </div>
             </div>
-            <button @click="logout" class="icon-button h-8 w-8 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400" title="خروج">
+            <button @click="logout" class="icon-button h-8 w-8 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400" title="خروج از حساب">
               <Icon name="lucide:log-out" class="h-4 w-4" />
             </button>
           </div>
@@ -79,13 +94,16 @@ function isActive(path: string) {
     </aside>
 
     <!-- Mobile Header -->
-    <header class="fixed inset-x-0 top-9 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 text-slate-900 dark:text-white lg:hidden transform-gpu backdrop-blur-sm">
+    <header class="fixed inset-x-0 top-9 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 text-slate-900 dark:text-white lg:hidden transform-gpu backdrop-blur-md">
       <div class="flex h-16 items-center justify-between px-4">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-sm">
             <Icon name="lucide:wallet-cards" class="h-5 w-5" />
           </div>
-          <h1 class="font-bold text-slate-900 dark:text-white">خرج‌یار</h1>
+          <div>
+            <h1 class="text-sm font-extrabold leading-tight text-slate-900 dark:text-white">خرج‌یار</h1>
+            <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">{{ currentSectionLabel }}</p>
+          </div>
         </div>
         <div class="flex items-center gap-1.5">
           <ThemeToggle />
@@ -104,13 +122,15 @@ function isActive(path: string) {
     </main>
 
     <!-- Mobile Bottom Floating Navigation Dock -->
-    <nav class="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-6 border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm p-1.5 shadow-lg shadow-slate-900/5 dark:shadow-black/40 rounded-2xl lg:hidden transform-gpu">
-      <NuxtLink 
-        v-for="item in navItems" 
-        :key="item.to" 
-        :to="item.to" 
-        class="flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] font-medium rounded-xl transition-colors duration-150"
-        :class="isActive(item.to) ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
+    <nav class="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/50 rounded-2xl lg:hidden transform-gpu">
+      <NuxtLink
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="relative flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] font-medium rounded-xl transition-all duration-150"
+        :class="isActive(item.to)
+          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold shadow-xs'
+          : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
       >
         <Icon :name="item.icon" class="h-5 w-5" />
         <span>{{ item.mobileLabel }}</span>
