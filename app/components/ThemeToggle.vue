@@ -3,8 +3,10 @@ import type { ThemeMode } from '~/composables/useTheme'
 
 const props = withDefaults(defineProps<{
   variant?: 'button' | 'segmented'
+  tone?: 'auto' | 'dark'
 }>(), {
-  variant: 'button'
+  variant: 'button',
+  tone: 'auto'
 })
 
 const { theme, isDark, setTheme, toggleTheme } = useTheme()
@@ -55,13 +57,16 @@ onMounted(() => {
     v-else
     type="button"
     @click="toggleTheme"
-    class="icon-button h-9 w-9 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-transform active:scale-95"
+    class="icon-button h-9 w-9 transition-transform active:scale-95"
+    :class="props.tone === 'dark'
+      ? 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'"
     :title="isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'"
     :aria-label="isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'"
   >
     <ClientOnly>
       <Icon v-if="isDark" name="lucide:sun" class="w-4 h-4 text-amber-400 hover:text-amber-300 transition-transform rotate-0 scale-100" />
-      <Icon v-else name="lucide:moon" class="w-4 h-4 text-slate-600 hover:text-indigo-600 transition-transform rotate-0 scale-100" />
+      <Icon v-else name="lucide:moon" class="w-4 h-4 transition-transform rotate-0 scale-100" :class="props.tone === 'dark' ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-indigo-600'" />
       <template #fallback>
         <div class="w-4 h-4" />
       </template>

@@ -41,8 +41,8 @@ function isActive(path: string) {
           </div>
         </NuxtLink>
         <div class="flex items-center gap-1">
-          <ColorThemePicker align="left" />
-          <ThemeToggle />
+          <ColorThemePicker align="right" tone="dark" />
+          <ThemeToggle tone="dark" />
         </div>
       </div>
 
@@ -97,7 +97,7 @@ function isActive(path: string) {
     </aside>
 
     <!-- Mobile Header -->
-    <header class="fixed inset-x-0 top-9 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 text-slate-900 dark:text-white lg:hidden transform-gpu backdrop-blur-md">
+    <header class="fixed inset-x-0 top-9 z-50 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 text-slate-900 dark:text-white lg:hidden transform-gpu backdrop-blur-md">
       <div class="flex h-16 items-center justify-between px-4">
         <div class="flex items-center gap-2.5">
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary-600 to-primary-400 text-white shadow-sm">
