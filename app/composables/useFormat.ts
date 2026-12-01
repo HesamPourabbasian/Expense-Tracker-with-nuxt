@@ -1,6 +1,7 @@
 import moment from 'jalali-moment'
 
 const numberFormatter = new Intl.NumberFormat('fa-IR')
+const tomanFormatter = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 })
 
 const PERSIAN_MONTHS = [
   'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -13,6 +14,10 @@ const MAX_CACHE_SIZE = 1000
 export function useFormat() {
   function formatCurrency(amount: number): string {
     return numberFormatter.format(amount || 0) + ' ریال'
+  }
+
+  function formatToman(rialAmount: number): string {
+    return tomanFormatter.format((rialAmount || 0) / 10) + ' تومان'
   }
 
   function formatNumber(amount: number): string {
@@ -70,6 +75,7 @@ export function useFormat() {
 
   return {
     formatCurrency,
+    formatToman,
     formatNumber,
     toJalali,
     toJalaliWithDay,

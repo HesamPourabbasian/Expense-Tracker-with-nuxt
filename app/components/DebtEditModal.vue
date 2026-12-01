@@ -141,7 +141,12 @@ async function handleSubmit() {
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">مبلغ (ریال)</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">مبلغ (ریال)</label>
+            <span v-if="form.amount > 0" class="money text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              {{ formatCurrency(form.amount) }}
+            </span>
+          </div>
           <input
             v-model.number="form.amount"
             type="number"
@@ -149,6 +154,7 @@ async function handleSubmit() {
             class="form-control font-bold text-base"
             placeholder="مبلغ به ریال"
           />
+          <RialTomanHint :amount="form.amount" />
         </div>
 
         <div>

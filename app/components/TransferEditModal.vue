@@ -182,6 +182,7 @@ async function handleSubmit() {
             class="form-control font-bold text-base"
             placeholder="مبلغ به ریال"
           />
+          <RialTomanHint :amount="form.amount" />
         </div>
 
         <!-- Date -->

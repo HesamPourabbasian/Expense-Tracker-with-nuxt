@@ -210,6 +210,7 @@ async function handleSubmit() {
               class="form-control font-bold text-base"
               placeholder="مثلاً: ۵۰۰۰۰۰۰"
             />
+            <RialTomanHint :amount="form.amount" />
           </div>
 
           <!-- Date -->

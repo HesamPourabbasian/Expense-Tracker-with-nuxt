@@ -98,6 +98,7 @@ async function submit() {
               <button v-if="marketPrice" type="button" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline" @click="form.price = marketPrice">نرخ لحظه‌ای</button>
             </div>
             <input v-model.number="form.price" class="form-control text-left font-mono font-bold" dir="ltr" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+            <RialTomanHint :amount="form.price" />
           </div>
         </div>
 
@@ -106,6 +107,7 @@ async function submit() {
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">ارزش کل معامله:</span>
             <strong class="money text-base font-black text-slate-900 dark:text-white">{{ new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(total) }} ریال</strong>
           </div>
+          <RialTomanHint :amount="total" />
         </div>
 
         <div>

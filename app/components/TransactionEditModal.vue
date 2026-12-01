@@ -120,6 +120,7 @@ async function handleSubmit() {
             class="form-control font-bold"
             placeholder="مبلغ به ریال"
           />
+          <RialTomanHint :amount="form.amount" :allow-zero="isBalanceAdjustment" />
         </div>
 
         <div>

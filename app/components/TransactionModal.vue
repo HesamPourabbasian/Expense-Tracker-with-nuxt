@@ -117,6 +117,7 @@ async function handleSubmit() {
             class="form-control font-bold"
             :placeholder="isBalanceMode ? 'موجودی کل حساب به ریال' : 'مبلغ به ریال'"
           />
+          <RialTomanHint :amount="form.amount" :allow-zero="isBalanceMode" />
           <div
             v-if="isBalanceMode && currentBalance !== undefined"
             class="mt-2 flex items-center justify-between rounded-xl border border-sky-200/80 dark:border-sky-800/60 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2 text-[11px] font-bold"

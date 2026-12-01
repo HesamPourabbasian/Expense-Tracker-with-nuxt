@@ -1,12 +1,17 @@
 import moment from 'jalali-moment'
 
 const numberFormatter = new Intl.NumberFormat('fa-IR')
+const tomanFormatter = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 })
 
 const jalaliCache = new Map<string, string>()
 const MAX_CACHE_SIZE = 1000
 
 export function formatCurrency(amount: number): string {
   return numberFormatter.format(amount || 0) + ' ریال'
+}
+
+export function formatToman(rialAmount: number): string {
+  return tomanFormatter.format((rialAmount || 0) / 10) + ' تومان'
 }
 
 export function formatNumber(amount: number): string {

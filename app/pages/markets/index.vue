@@ -166,6 +166,7 @@ async function handleForceRefresh() {
           <p class="money mt-0.5 text-base font-black text-[#14335c] dark:text-white">
             {{ formatNumber(convertedRialTotal) }} ریال
           </p>
+          <RialTomanHint :amount="convertedRialTotal" />
         </div>
       </div>
     </section>
