@@ -99,39 +99,6 @@ export interface DashboardData {
   debtsOwedToMe: number
 }
 
-export interface Todo {
-  id: number
-  userId: number
-  title: string
-  description: string | null
-  date: string
-  completed: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export interface TodoWeekDay {
-  date: string
-  dayName: string
-  shortDayName: string
-  jalaliDay: string
-  jalaliMonth: string
-  total: number
-  completed: number
-  pending: number
-}
-
-export interface TodoResponse {
-  todos: Todo[]
-  summary: {
-    total: number
-    completed: number
-    pending: number
-    percentage: number
-  }
-  weekDays?: TodoWeekDay[]
-}
-
 export interface CryptoTrade {
   id: number
   userId: number

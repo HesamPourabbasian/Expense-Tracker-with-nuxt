@@ -87,7 +87,6 @@ export default defineNuxtConfig({
         'lucide:shopping-cart',
         'lucide:party-popper',
         'lucide:trophy',
-        'lucide:list-todo',
         'lucide:calendar-check-2',
         'bx:bxs-star',
         'bx:bx-star',
