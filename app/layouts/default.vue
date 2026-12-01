@@ -15,6 +15,7 @@ const navItems = [
   { to: '/debts', label: 'بدهی‌ها و مطالبات', mobileLabel: 'بدهی', icon: 'lucide:hand-coins' },
   { to: '/crypto', label: 'سبد دارایی رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' },
   { to: '/markets', label: 'قیمت ارز، سکه و طلا', mobileLabel: 'بازار', icon: 'lucide:trending-up' },
+  { to: '/calendar', label: 'تقویم شمسی و رویدادها', mobileLabel: 'تقویم', icon: 'lucide:calendar-days' },
   { to: '/developer', label: 'درباره برنامه‌نویس', mobileLabel: 'برنامه‌نویس', icon: 'lucide:code' }
 ]
 
