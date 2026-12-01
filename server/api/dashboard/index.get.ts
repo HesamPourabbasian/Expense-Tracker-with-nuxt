@@ -1,6 +1,7 @@
 import prisma from '~~/server/utils/prisma'
 import moment from 'jalali-moment'
 import { calculateAccountBalance } from '~~/server/utils/account'
+import { calculateCashBalance } from '#shared/utils/balance'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -67,9 +68,7 @@ export default defineEventHandler(async (event) => {
 
   const totalBankBalance = bankAccounts.reduce((acc, a) => acc + a.balance, 0)
 
-  const cashBalance = cashTransactions.reduce((acc, t) => {
-    return acc + (t.type === 'income' ? t.amount : -t.amount)
-  }, 0)
+  const cashBalance = calculateCashBalance(cashTransactions)
 
   const monthlyIncome = monthlyBankTransactions
     .filter(t => t.type === 'income')
