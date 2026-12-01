@@ -177,3 +177,23 @@ export interface MarketOverviewResponse {
     crypto: boolean
   }
 }
+
+export type CalendarEventCategory = 'personal' | 'finance' | 'work' | 'celebration'
+
+export interface CalendarEvent {
+  id: number
+  userId: number
+  title: string
+  description: string | null
+  category: CalendarEventCategory
+  eventTime: string | null
+  date: string
+  isDone: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CalendarMonthResponse {
+  events: CalendarEvent[]
+  debts: Pick<Debt, 'id' | 'person' | 'amount' | 'type' | 'status' | 'date'>[]
+}

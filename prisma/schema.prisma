@@ -18,6 +18,7 @@ model User {
   cashTransactions CashTransaction[]
   debts            Debt[]
   cryptoTrades     CryptoTrade[]
+  calendarEvents   CalendarEvent[]
 }
 
 model BankAccount {
@@ -126,4 +127,21 @@ model CryptoTrade {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, symbol, date])
+}
+
+model CalendarEvent {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  title       String
+  description String?
+  category    String   @default("personal")
+  eventTime   String?
+  date        DateTime
+  isDone      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
 }
