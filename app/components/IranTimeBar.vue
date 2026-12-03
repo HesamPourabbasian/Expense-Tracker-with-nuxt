@@ -25,7 +25,15 @@ function updateTime() {
 
 function updateDate() {
   const now = new Date()
-  date.value = dateFormatter.format(now)
+  const parts = dateFormatter.formatToParts(now)
+  const get = (type: string) => parts.find(p => p.type === type)?.value || ''
+  const weekday = get('weekday')
+  const day = get('day')
+  const month = get('month')
+  const year = get('year')
+  date.value = weekday && day && month && year
+    ? `${weekday} ${day} ${month} ${year}`
+    : dateFormatter.format(now)
 }
 
 let timer: ReturnType<typeof setInterval> | undefined
