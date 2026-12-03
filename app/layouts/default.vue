@@ -9,7 +9,7 @@ onMounted(async () => {
 })
 
 const navItems = [
-  { to: '/', label: 'صفحه اصلی (داشبورد)', mobileLabel: 'خانه', icon: 'lucide:layout-dashboard' },
+  { to: '/dashboard', label: 'صفحه اصلی (داشبورد)', mobileLabel: 'داشبورد', icon: 'lucide:layout-dashboard' },
   { to: '/accounts', label: 'حساب‌های بانکی', mobileLabel: 'حساب', icon: 'lucide:landmark' },
   { to: '/cash', label: 'کیف پول نقدی', mobileLabel: 'نقدی', icon: 'lucide:wallet' },
   { to: '/debts', label: 'بدهی‌ها و مطالبات', mobileLabel: 'بدهی', icon: 'lucide:hand-coins' },
@@ -29,7 +29,7 @@ const currentSectionLabel = computed(() => {
 })
 
 function isActive(path: string) {
-  return path === '/' ? route.path === '/' : route.path.startsWith(path)
+  return path === '/dashboard' ? route.path === '/dashboard' : route.path.startsWith(path)
 }
 </script>
 
@@ -39,7 +39,7 @@ function isActive(path: string) {
     <aside class="hidden border-l border-[#23487a] dark:border-slate-800 bg-gradient-to-b from-[#4f81be] via-[#3c6eb0] to-[#2c5a97] dark:from-[#162742] dark:to-[#0e1a2d] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-md">
       <!-- Top White Portal Emblem Box -->
       <div class="flex flex-col items-center justify-center border-b-2 border-[#7ba0ce] dark:border-slate-700 bg-gradient-to-b from-white to-[#eef4fb] dark:from-[#131e30] dark:to-[#0f172a] px-4 py-4 text-center">
-        <NuxtLink to="/" class="flex flex-col items-center gap-2 group">
+        <NuxtLink to="/dashboard" class="flex flex-col items-center gap-2 group">
           <BrandLogo size="md" class="transition-transform group-hover:scale-105" />
           <div>
             <h1 class="text-sm font-extrabold text-[#14335c] dark:text-white">سامانه مدیریت مالی خرج‌یار</h1>
@@ -126,9 +126,9 @@ function isActive(path: string) {
       <!-- Classic Breadcrumb Strip -->
       <div class="border-b border-[#c5d4e8] dark:border-slate-800 bg-[#f6f9fd] dark:bg-[#0f1828] px-4 py-2 sm:px-6 lg:px-8">
         <div class="mx-auto flex max-w-7xl items-center gap-1.5 text-xs font-semibold text-[#4a627d] dark:text-slate-400">
-          <NuxtLink to="/" class="hover:text-[#14335c] dark:hover:text-white transition">صفحه اول</NuxtLink>
-          <span v-if="route.path !== '/'" class="text-[#8aa1bd]">›</span>
-          <span v-if="route.path !== '/'" class="font-bold text-[#14335c] dark:text-slate-200">{{ currentSectionLabel }}</span>
+          <NuxtLink to="/dashboard" class="hover:text-[#14335c] dark:hover:text-white transition">داشبورد</NuxtLink>
+          <span v-if="route.path !== '/dashboard'" class="text-[#8aa1bd]">›</span>
+          <span v-if="route.path !== '/dashboard'" class="font-bold text-[#14335c] dark:text-slate-200">{{ currentSectionLabel }}</span>
         </div>
       </div>
 

@@ -3,8 +3,9 @@ definePageMeta({ layout: false })
 
 const { login, register, loading } = useAuth()
 const toast = useToast()
+const route = useRoute()
 
-const mode = ref<'login' | 'register'>('login')
+const mode = ref<'login' | 'register'>(route.query.mode === 'register' ? 'register' : 'login')
 
 const form = reactive({
   username: '',
@@ -48,7 +49,7 @@ async function handleSubmit() {
     try {
       await register(username, form.password)
       toast.success('ثبت‌نام با موفقیت انجام شد')
-      navigateTo('/')
+      navigateTo('/dashboard')
     } catch (e: any) {
       error.value = e.data?.statusMessage || 'خطا در ثبت‌نام'
     }
@@ -58,7 +59,7 @@ async function handleSubmit() {
   try {
     await login(username, form.password)
     toast.success('ورود موفقیت‌آمیز بود')
-    navigateTo('/')
+    navigateTo('/dashboard')
   } catch (e: any) {
     error.value = e.data?.statusMessage || 'خطا در ورود'
   }

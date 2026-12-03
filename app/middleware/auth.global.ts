@@ -5,11 +5,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await fetchUser()
   }
 
-  if (to.path !== '/login' && !user.value) {
+  const publicRoutes = ['/', '/login']
+
+  if (!publicRoutes.includes(to.path) && !user.value) {
     return navigateTo('/login')
   }
 
   if (to.path === '/login' && user.value) {
-    return navigateTo('/')
+    return navigateTo('/dashboard')
   }
 })
