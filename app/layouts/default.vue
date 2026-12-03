@@ -51,6 +51,13 @@ function isActive(path: string) {
       <!-- Classic Accordion Menu Header -->
       <div class="flex items-center justify-between border-b border-[#7aa2d4]/40 bg-[#274f86] dark:bg-[#0f1e35] px-3.5 py-2">
         <span class="text-xs font-bold text-white">منوی سامانه</span>
+        <NuxtLink
+          to="/"
+          class="inline-flex items-center gap-1 rounded-[2px] border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#e6f0fc] hover:bg-white/20 hover:text-white transition"
+        >
+          <span>هوم‌پیج</span>
+          <Icon name="lucide:arrow-left" class="h-2.5 w-2.5" />
+        </NuxtLink>
       </div>
 
       <!-- Classic Bordered Stacked Menu Items -->
@@ -125,10 +132,20 @@ function isActive(path: string) {
     <main class="min-h-[calc(100dvh-2.25rem)] pb-24 pt-14 lg:mr-64 lg:pb-8 lg:pt-0">
       <!-- Classic Breadcrumb Strip -->
       <div class="border-b border-[#c5d4e8] dark:border-slate-800 bg-[#f6f9fd] dark:bg-[#0f1828] px-4 py-2 sm:px-6 lg:px-8">
-        <div class="mx-auto flex max-w-7xl items-center gap-1.5 text-xs font-semibold text-[#4a627d] dark:text-slate-400">
-          <NuxtLink to="/dashboard" class="hover:text-[#14335c] dark:hover:text-white transition">داشبورد</NuxtLink>
-          <span v-if="route.path !== '/dashboard'" class="text-[#8aa1bd]">›</span>
-          <span v-if="route.path !== '/dashboard'" class="font-bold text-[#14335c] dark:text-slate-200">{{ currentSectionLabel }}</span>
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 text-xs font-semibold text-[#4a627d] dark:text-slate-400">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <NuxtLink to="/dashboard" class="hover:text-[#14335c] dark:hover:text-white transition">داشبورد</NuxtLink>
+            <span v-if="route.path !== '/dashboard'" class="text-[#8aa1bd]">›</span>
+            <span v-if="route.path !== '/dashboard'" class="truncate font-bold text-[#14335c] dark:text-slate-200">{{ currentSectionLabel }}</span>
+          </div>
+
+          <NuxtLink
+            to="/"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border border-[#b6c7dc] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#2c5d9b] dark:text-primary-400 hover:border-[#4b7ebc] hover:bg-[#eef4fb] dark:hover:bg-slate-800 transition"
+          >
+            <Icon name="lucide:arrow-right" class="h-3 w-3" />
+            <span>بازگشت به هوم‌پیج</span>
+          </NuxtLink>
         </div>
       </div>
 
