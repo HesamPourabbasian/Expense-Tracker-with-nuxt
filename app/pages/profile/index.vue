@@ -276,13 +276,23 @@ const otherSessionsCount = computed(() =>
           </div>
         </div>
 
-        <button
-          @click="logout"
-          class="secondary-button border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
-        >
-          <Icon name="lucide:log-out" class="h-4 w-4" />
-          خروج از حساب
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/profile/backup"
+            download
+            class="secondary-button"
+          >
+            <Icon name="lucide:download" class="h-4 w-4" />
+            دانلود بکاپ (JSON)
+          </a>
+          <button
+            @click="logout"
+            class="secondary-button border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+          >
+            <Icon name="lucide:log-out" class="h-4 w-4" />
+            خروج از حساب
+          </button>
+        </div>
       </div>
     </header>
 

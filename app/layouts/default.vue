@@ -14,7 +14,10 @@ const navItems = [
   { to: '/cash', label: 'کیف پول نقدی', mobileLabel: 'نقدی', icon: 'lucide:wallet' },
   { to: '/debts', label: 'بدهی‌ها و مطالبات', mobileLabel: 'بدهی', icon: 'lucide:hand-coins' },
   { to: '/crypto', label: 'سبد دارایی رمزارز', mobileLabel: 'رمزارز', icon: 'tabler:currency-bitcoin' },
+  { to: '/assets', label: 'طلا، سکه و ارز فیزیکی', mobileLabel: 'طلا و ارز', icon: 'lucide:coins' },
   { to: '/markets', label: 'قیمت ارز، سکه و طلا', mobileLabel: 'بازار', icon: 'lucide:trending-up' },
+  { to: '/reports', label: 'گزارش‌ها، نمودار و جستجو', mobileLabel: 'گزارش‌ها', icon: 'lucide:bar-chart-3' },
+  { to: '/planning', label: 'بودجه، اقساط و اهداف', mobileLabel: 'برنامه‌ریزی', icon: 'lucide:target' },
   { to: '/calendar', label: 'تقویم شمسی و رویدادها', mobileLabel: 'تقویم', icon: 'lucide:calendar-days' },
   { to: '/profile', label: 'پروفایل کاربری', mobileLabel: 'پروفایل', icon: 'lucide:user-cog' },
   { to: '/developer', label: 'درباره برنامه‌نویس', mobileLabel: 'برنامه‌نویس', icon: 'lucide:code' }

@@ -1,5 +1,6 @@
 import prisma from '~~/server/utils/prisma'
 import {
+  parseOptionalCategory,
   parseOptionalText,
   parsePositiveAmount,
   parsePositiveIntId,
@@ -44,12 +45,16 @@ export default defineEventHandler(async (event) => {
   const parsedDescription = description !== undefined
     ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
     : undefined
+  const parsedCategory = !isBalanceAdjustment && body?.category !== undefined
+    ? parseOptionalCategory(body.category)
+    : undefined
 
   return await prisma.$transaction(async (tx) => {
     const updated = await tx.cashTransaction.update({
       where: { id },
       data: {
         ...(type && { type }),
+        ...(parsedCategory !== undefined && { category: parsedCategory }),
         ...(parsedAmount !== undefined && { amount: parsedAmount }),
         ...(parsedDescription !== undefined && { description: parsedDescription }),
         ...(parsedDate && { date: parsedDate })

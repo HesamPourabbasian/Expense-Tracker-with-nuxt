@@ -26,6 +26,7 @@ export interface Transaction {
   userId: number
   bankAccountId: number
   type: 'income' | 'expense' | 'transfer' | 'balance'
+  category?: string | null
   amount: number
   description: string | null
   date: string
@@ -62,6 +63,7 @@ export interface CashTransaction {
   id: number
   userId: number
   type: 'income' | 'expense' | 'balance'
+  category?: string | null
   amount: number
   description: string | null
   date: string

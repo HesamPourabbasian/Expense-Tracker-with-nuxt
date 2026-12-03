@@ -1,3 +1,5 @@
+import { isValidCategoryId } from '#shared/utils/categories'
+
 const MAX_MONETARY_AMOUNT = 1e15
 const ICON_NAME_RE = /^[a-z0-9-]+:[a-z0-9-]+$/
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/
@@ -91,4 +93,17 @@ export function parseAccountIcon(raw: unknown): string {
     throw createError({ statusCode: 400, statusMessage: 'نماد انتخاب‌شده نامعتبر است' })
   }
   return icon
+}
+
+export function parseOptionalCategory(raw: unknown): string | null {
+  if (raw === undefined || raw === null || raw === '') return null
+  if (typeof raw !== 'string') {
+    throw createError({ statusCode: 400, statusMessage: 'دسته‌بندی نامعتبر است' })
+  }
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  if (!isValidCategoryId(trimmed)) {
+    throw createError({ statusCode: 400, statusMessage: 'دسته‌بندی انتخاب‌شده معتبر نیست' })
+  }
+  return trimmed
 }

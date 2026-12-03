@@ -8,6 +8,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "test": "vitest run",
     "postinstall": "nuxt prepare",
     "db:migrate": "npx prisma migrate dev",
     "db:seed": "npx tsx prisma/seed.ts",
@@ -49,6 +50,7 @@
     "@types/pg": "^8.21.0",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.3.9"
   }
 }

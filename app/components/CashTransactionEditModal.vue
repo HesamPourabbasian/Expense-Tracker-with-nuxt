@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CashTransaction } from '~/types'
 import moment from 'jalali-moment'
+import { getCategoriesForFlow } from '#shared/utils/categories'
 
 const props = defineProps<{ transaction: CashTransaction }>()
 const emit = defineEmits(['close', 'updated'])
@@ -12,11 +13,16 @@ const isBalanceAdjustment = computed(() => props.transaction.type === 'balance')
 
 const form = reactive({
   type: props.transaction.type as 'income' | 'expense' | 'balance',
+  category: props.transaction.category || '',
   adjustmentSign: (props.transaction.amount < 0 ? 'sub' : 'add') as 'add' | 'sub',
   amount: Math.abs(props.transaction.amount),
   description: props.transaction.description || '',
   date: moment(props.transaction.date).format('jYYYY/jMM/jDD')
 })
+
+const availableCategories = computed(() =>
+  form.type === 'balance' ? [] : getCategoriesForFlow(form.type)
+)
 
 const error = ref('')
 const loading = ref(false)
@@ -44,6 +50,7 @@ async function handleSubmit() {
       method: 'PATCH',
       body: {
         type: form.type,
+        category: isBalanceAdjustment.value ? undefined : (form.category || null),
         amount: finalAmount,
         description: form.description || null,
         date: gregorianDate.toISOString()
@@ -101,6 +108,16 @@ async function handleSubmit() {
             class="py-2 text-xs font-bold rounded-lg transition-all"
             :class="form.type === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
           >هزینه نقدی (-)</button>
+        </div>
+
+        <div v-if="!isBalanceAdjustment">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">دسته‌بندی (اختیاری)</label>
+          <select v-model="form.category" class="form-control text-xs font-bold">
+            <option value="">بدون دسته‌بندی</option>
+            <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
+              {{ cat.label }}
+            </option>
+          </select>
         </div>
 
         <div>

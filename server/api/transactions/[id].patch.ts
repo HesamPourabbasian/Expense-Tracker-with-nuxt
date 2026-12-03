@@ -1,6 +1,7 @@
 import prisma from '~~/server/utils/prisma'
 import { getAccountCurrentBalance } from '~~/server/utils/account'
 import {
+  parseOptionalCategory,
   parseOptionalText,
   parsePositiveAmount,
   parsePositiveIntId,
@@ -157,12 +158,16 @@ export default defineEventHandler(async (event) => {
   const parsedDescription = description !== undefined
     ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
     : undefined
+  const parsedCategory = !isBalanceAdjustment && body?.category !== undefined
+    ? parseOptionalCategory(body.category)
+    : undefined
 
   return await prisma.$transaction(async (tx) => {
     const updated = await tx.transaction.update({
       where: { id },
       data: {
         ...(type && { type }),
+        ...(parsedCategory !== undefined && { category: parsedCategory }),
         ...(numAmount !== undefined && { amount: numAmount }),
         ...(parsedDescription !== undefined && { description: parsedDescription }),
         ...(parsedDate && { date: parsedDate }),
