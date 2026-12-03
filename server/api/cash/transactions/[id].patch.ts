@@ -1,6 +1,6 @@
 import prisma from '~~/server/utils/prisma'
+import { resolveUserCategorySlug } from '~~/server/utils/categories'
 import {
-  parseOptionalCategory,
   parseOptionalText,
   parsePositiveAmount,
   parsePositiveIntId,
@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
     ? parseOptionalText(description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
     : undefined
   const parsedCategory = !isBalanceAdjustment && body?.category !== undefined
-    ? parseOptionalCategory(body.category)
+    ? await resolveUserCategorySlug(user.id, body.category)
     : undefined
 
   return await prisma.$transaction(async (tx) => {

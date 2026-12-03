@@ -28,6 +28,7 @@ interface ProfileResponse {
 const { user, logout } = useAuth()
 const { toJalali, formatNumber } = useFormat()
 const toast = useToast()
+const showCategoryManager = ref(false)
 
 const { data: profile, status, refresh } = await useFetch<ProfileResponse>('/api/profile')
 
@@ -525,5 +526,27 @@ const otherSessionsCount = computed(() =>
         </div>
       </div>
     </section>
+
+    <section class="classic-panel">
+      <div class="classic-panel-header">
+        <span>مدیریت دسته‌بندی‌ها</span>
+        <span class="text-[11px] text-[#d7e6f9]">شخصی‌سازی دسته‌بندی هزینه‌ها و درآمدها</span>
+      </div>
+      <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs text-[#516680] dark:text-slate-400">
+          می‌توانید دسته‌بندی‌های جدید به هزینه‌ها یا درآمدها اضافه کنید و موارد اضافی را حذف نمایید.
+        </p>
+        <button type="button" class="secondary-button shrink-0" @click="showCategoryManager = true">
+          <Icon name="lucide:tag" class="h-4 w-4" />
+          <span>مدیریت دسته‌بندی‌ها</span>
+        </button>
+      </div>
+    </section>
+
+    <CategoryManagerModal
+      v-if="showCategoryManager"
+      initial-flow="expense"
+      @close="showCategoryManager = false"
+    />
   </div>
 </template>

@@ -35,6 +35,7 @@ export function useAuth() {
   async function logout() {
     await $fetch('/api/auth/logout', { method: 'POST' })
     user.value = null
+    useState<boolean>('user_categories_loaded').value = false
     navigateTo('/login')
   }
 

@@ -11,7 +11,6 @@ import {
   ArcElement
 } from 'chart.js'
 import { Bar, Doughnut } from 'vue-chartjs'
-import { TRANSACTION_CATEGORIES, getCategoryMeta } from '#shared/utils/categories'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement)
 
@@ -42,6 +41,9 @@ interface ReportsResponse {
 }
 
 const { formatCurrency, formatNumber, toJalali } = useFormat()
+const { categories, getCategoryMeta, fetchCategories } = useCategories()
+
+await fetchCategories()
 
 const filters = reactive({
   q: '',
@@ -282,7 +284,7 @@ function printReport() {
           <label class="mb-1 block text-[11px] font-bold text-[#516680] dark:text-slate-400">دسته‌بندی</label>
           <select v-model="filters.category" class="form-control text-xs font-bold">
             <option value="">همه دسته‌بندی‌ها</option>
-            <option v-for="cat in TRANSACTION_CATEGORIES" :key="cat.id" :value="cat.id">
+            <option v-for="cat in categories" :key="cat.id" :value="cat.id">
               {{ cat.label }}
             </option>
           </select>

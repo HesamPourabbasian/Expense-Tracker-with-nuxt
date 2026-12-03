@@ -1,9 +1,9 @@
 import prisma from '~~/server/utils/prisma'
 import { getCashCurrentBalance } from '~~/server/utils/account'
+import { resolveUserCategorySlug } from '~~/server/utils/categories'
 import { formatBalanceAdjustmentDescription } from '#shared/utils/balance'
 import {
   parseNonNegativeAmount,
-  parseOptionalCategory,
   parseOptionalText,
   parsePositiveAmount,
   parseValidDate
@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const amount = parsePositiveAmount(body?.amount, 'Amount must be a positive finite number')
-  const category = parseOptionalCategory(body?.category)
+  const category = await resolveUserCategorySlug(user.id, body?.category)
 
   return await prisma.cashTransaction.create({
     data: {

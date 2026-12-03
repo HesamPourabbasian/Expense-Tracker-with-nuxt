@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { CashTransaction } from '~/types'
 import moment from 'jalali-moment'
-import { getCategoriesForFlow } from '#shared/utils/categories'
 
 const props = defineProps<{ transaction: CashTransaction }>()
 const emit = defineEmits(['close', 'updated'])
 const { formatCurrency, getPersianDayName } = useFormat()
+const { getCategoriesForFlow, fetchCategories } = useCategories()
+
+onMounted(() => {
+  fetchCategories()
+})
 
 onKeyStroke('Escape', () => emit('close'))
 

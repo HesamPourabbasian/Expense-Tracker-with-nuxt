@@ -4,7 +4,7 @@ import { calculateAccountBalance } from '~~/server/utils/account'
 import { calculateCashBalance } from '#shared/utils/balance'
 import { calculateCryptoPortfolio } from '~~/server/utils/crypto'
 import { fetchTgjuCurrent, parseTgjuEntry, resolveTgjuCryptos } from '~~/server/utils/tgju'
-import { getCategoryMeta } from '#shared/utils/categories'
+import { buildUserCategoryMap } from '~~/server/utils/categories'
 import { getPhysicalAssetDef } from '#shared/utils/physicalAssets'
 
 const JALALI_MONTHS = [
@@ -193,9 +193,11 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  const categoryMap = await buildUserCategoryMap(user.id)
+
   const categoryBreakdown = Object.entries(categoryTotals)
     .map(([id, amount]) => {
-      const meta = getCategoryMeta(id)
+      const meta = categoryMap.get(id)
       return {
         id,
         label: meta?.label || 'سایر موارد',

@@ -42,3 +42,33 @@ export function getCategoriesForFlow(flow: 'income' | 'expense'): TransactionCat
 export function isValidCategoryId(id: string): boolean {
   return CATEGORY_MAP.has(id)
 }
+
+export const CATEGORY_ICON_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'lucide:tag', label: 'برچسب' },
+  { id: 'lucide:shopping-cart', label: 'خرید' },
+  { id: 'lucide:receipt', label: 'قبض' },
+  { id: 'lucide:credit-card', label: 'کارت' },
+  { id: 'lucide:wallet', label: 'کیف پول' },
+  { id: 'lucide:coins', label: 'سکه' },
+  { id: 'lucide:building-2', label: 'ساختمان' },
+  { id: 'lucide:briefcase', label: 'کار' },
+  { id: 'lucide:gift', label: 'هدیه' },
+  { id: 'lucide:party-popper', label: 'تفریح' },
+  { id: 'lucide:flame', label: 'انرژی' },
+  { id: 'lucide:sparkles', label: 'ویژه' }
+]
+
+export const CATEGORY_COLOR_OPTIONS: ReadonlyArray<string> = [
+  '#2d5c9a',
+  '#ea580c',
+  '#0284c7',
+  '#7c3aed',
+  '#db2777',
+  '#e11d48',
+  '#d97706',
+  '#059669',
+  '#0d9488',
+  '#4f46e5',
+  '#b91c1c',
+  '#64748b'
+]

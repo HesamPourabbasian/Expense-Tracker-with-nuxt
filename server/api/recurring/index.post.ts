@@ -1,6 +1,6 @@
 import prisma from '~~/server/utils/prisma'
+import { resolveUserCategorySlug } from '~~/server/utils/categories'
 import {
-  parseOptionalCategory,
   parseOptionalText,
   parsePositiveAmount,
   parsePositiveIntId,
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
   const title = parseRequiredText(body?.title, 120, 'عنوان تراکنش دوره‌ای الزامی است', 'عنوان نباید بیشتر از ۱۲۰ کاراکتر باشد')
   const kind = body?.kind === 'cash' ? 'cash' : 'bank'
   const type = body?.type === 'income' ? 'income' : 'expense'
-  const category = parseOptionalCategory(body?.category)
+  const category = await resolveUserCategorySlug(user.id, body?.category)
   const amount = parsePositiveAmount(body?.amount, 'مبلغ باید عددی مثبت و معتبر باشد')
   const nextDueDate = parseValidDate(body?.nextDueDate, 'تاریخ سررسید بعدی نامعتبر است')
   const note = parseOptionalText(body?.note, 300, 'توضیحات نباید بیشتر از ۳۰۰ کاراکتر باشد')

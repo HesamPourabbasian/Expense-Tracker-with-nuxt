@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import moment from 'jalali-moment'
 import type { BankAccount } from '~/types'
-import { getCategoriesForFlow, getCategoryMeta } from '#shared/utils/categories'
 
 interface BudgetRow {
   id: number
@@ -46,6 +45,10 @@ interface SavingsGoalRow {
 const { formatCurrency, formatNumber, toJalali, getPersianMonthName } = useFormat()
 const { confirm } = useConfirm()
 const toast = useToast()
+const { getCategoriesForFlow, getCategoryMeta, fetchCategories } = useCategories()
+const showCategoryManager = ref(false)
+
+await fetchCategories()
 
 const activeTab = ref<'budgets' | 'recurring' | 'goals'>('budgets')
 
@@ -61,7 +64,7 @@ const { data: recurringList, refresh: refreshRecurring } = await useFetch<Recurr
 const { data: goalsList, refresh: refreshGoals } = await useFetch<SavingsGoalRow[]>('/api/goals')
 
 // 1. Budgets Form
-const expenseCategories = getCategoriesForFlow('expense')
+const expenseCategories = computed(() => getCategoriesForFlow('expense'))
 const budgetForm = reactive({
   category: 'food',
   limitAmount: 0
@@ -290,7 +293,14 @@ function percentOf(part: number, total: number) {
       <div class="classic-panel">
         <div class="classic-panel-header">
           <span>تنظیم سقف بودجه — {{ getPersianMonthName(budgetMonth) }} {{ budgetYear }}</span>
-          <span class="text-[11px] text-[#d7e6f9]">مقایسه خودکار با هزینه‌های واقعی</span>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded-[2px] border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20 transition"
+            @click="showCategoryManager = true"
+          >
+            <Icon name="lucide:tag" class="h-3 w-3" />
+            <span>مدیریت دسته‌بندی‌ها</span>
+          </button>
         </div>
         <form @submit.prevent="saveBudget" class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:items-end">
           <div>
@@ -485,5 +495,11 @@ function percentOf(part: number, total: number) {
         <p class="text-xs font-semibold text-[#516680]">هنوز هدف پس‌اندازی تعریف نشده است.</p>
       </div>
     </section>
+
+    <CategoryManagerModal
+      v-if="showCategoryManager"
+      initial-flow="expense"
+      @close="showCategoryManager = false"
+    />
   </div>
 </template>

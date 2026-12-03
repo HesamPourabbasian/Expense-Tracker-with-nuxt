@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import moment from 'jalali-moment'
-import { getCategoriesForFlow } from '#shared/utils/categories'
 
 const props = defineProps<{ currentBalance?: number }>()
 const emit = defineEmits(['close', 'created'])
 const { formatCurrency, getPersianDayName } = useFormat()
+const { getCategoriesForFlow, fetchCategories } = useCategories()
+const showCategoryManager = ref(false)
+
+onMounted(() => {
+  fetchCategories()
+})
 
 onKeyStroke('Escape', () => emit('close'))
 
@@ -105,7 +110,17 @@ async function handleSubmit() {
         </div>
 
         <div v-if="!isBalanceMode">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">دسته‌بندی (اختیاری)</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">دسته‌بندی (اختیاری)</label>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-[#2c5d9b] dark:text-primary-400 hover:underline"
+              @click="showCategoryManager = true"
+            >
+              <Icon name="lucide:plus" class="h-3 w-3" />
+              <span>مدیریت دسته‌بندی‌ها</span>
+            </button>
+          </div>
           <select v-model="form.category" class="form-control text-xs font-bold">
             <option value="">بدون دسته‌بندی</option>
             <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
@@ -185,5 +200,11 @@ async function handleSubmit() {
         </button>
       </form>
     </div>
+
+    <CategoryManagerModal
+      v-if="showCategoryManager"
+      :initial-flow="form.type === 'income' ? 'income' : 'expense'"
+      @close="showCategoryManager = false"
+    />
   </div>
 </template>

@@ -1,6 +1,6 @@
 import moment from 'jalali-moment'
 import prisma from '~~/server/utils/prisma'
-import { getCategoryMeta } from '#shared/utils/categories'
+import { buildUserCategoryMap } from '~~/server/utils/categories'
 
 function escapeCsvCell(raw: string | number | null | undefined): string {
   const str = String(raw ?? '')
@@ -53,12 +53,14 @@ export default defineEventHandler(async (event) => {
         })
   ])
 
+  const categoryMap = await buildUserCategoryMap(user.id)
+
   const combined = [
     ...bankRows.map(r => ({
       date: r.date,
       source: r.bankAccount.name,
       type: r.type,
-      category: getCategoryMeta(r.category)?.label || '-',
+      category: (r.category ? categoryMap.get(r.category)?.label : null) || '-',
       amount: r.amount,
       description: r.description || ''
     })),
@@ -66,7 +68,7 @@ export default defineEventHandler(async (event) => {
       date: r.date,
       source: 'کیف پول نقدی',
       type: r.type,
-      category: getCategoryMeta(r.category)?.label || '-',
+      category: (r.category ? categoryMap.get(r.category)?.label : null) || '-',
       amount: r.amount,
       description: r.description || ''
     }))

@@ -1,5 +1,6 @@
 import prisma from '~~/server/utils/prisma'
-import { parseOptionalCategory, parsePositiveAmount } from '~~/server/utils/validation'
+import { resolveUserCategorySlug } from '~~/server/utils/categories'
+import { parsePositiveAmount } from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -10,7 +11,7 @@ export default defineEventHandler(async (event) => {
     limitAmount?: unknown
   }>(event)
 
-  const category = parseOptionalCategory(body?.category)
+  const category = await resolveUserCategorySlug(user.id, body?.category)
   if (!category) {
     throw createError({ statusCode: 400, statusMessage: 'انتخاب دسته‌بندی الزامی است' })
   }

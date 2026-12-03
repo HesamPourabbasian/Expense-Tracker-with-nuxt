@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import type { Transaction } from '~/types'
 import moment from 'jalali-moment'
-import { getCategoriesForFlow } from '#shared/utils/categories'
 
 const props = defineProps<{ transaction: Transaction }>()
 const emit = defineEmits(['close', 'updated'])
 const { formatCurrency, getPersianDayName } = useFormat()
+const { getCategoriesForFlow, fetchCategories } = useCategories()
 onKeyStroke('Escape', () => emit('close'))
+
+onMounted(() => {
+  fetchCategories()
+})
 
 const isBalanceAdjustment = computed(() => props.transaction.type === 'balance')
 
