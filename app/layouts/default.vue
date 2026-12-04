@@ -36,7 +36,7 @@ function isActive(path: string) {
 <template>
   <div class="min-h-[calc(100dvh-2.25rem)] bg-[var(--canvas)] text-slate-900 dark:text-slate-100">
     <!-- Classic Portal Right Sidebar -->
-    <aside class="hidden border-l border-[#23487a] dark:border-slate-800 bg-gradient-to-b from-[#4f81be] via-[#3c6eb0] to-[#2c5a97] dark:from-[#162742] dark:to-[#0e1a2d] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-md">
+    <aside class="hidden border-l border-[#23487a] dark:border-slate-800 bg-gradient-to-b from-[#4f81be] via-[#3c6eb0] to-[#2c5a97] dark:from-[#162742] dark:to-[#0e1a2d] text-white lg:fixed lg:bottom-0 lg:right-0 lg:top-9 lg:z-50 lg:flex lg:w-64 lg:flex-col shadow-md print:hidden">
       <!-- Top White Portal Emblem Box -->
       <div class="flex flex-col items-center justify-center border-b-2 border-[#7ba0ce] dark:border-slate-700 bg-gradient-to-b from-white to-[#eef4fb] dark:from-[#131e30] dark:to-[#0f172a] px-4 py-4 text-center">
         <NuxtLink to="/dashboard" class="flex flex-col items-center gap-2 group">
@@ -110,7 +110,7 @@ function isActive(path: string) {
     </aside>
 
     <!-- Classic Mobile Header -->
-    <header class="fixed inset-x-0 top-9 z-50 border-b border-[#23487a] bg-gradient-to-b from-[#4f81be] to-[#3464a1] dark:from-[#162742] dark:to-[#0f1b2e] text-white lg:hidden shadow-sm">
+    <header class="fixed inset-x-0 top-9 z-50 border-b border-[#23487a] bg-gradient-to-b from-[#4f81be] to-[#3464a1] dark:from-[#162742] dark:to-[#0f1b2e] text-white lg:hidden shadow-sm print:hidden">
       <div class="flex h-14 items-center justify-between px-3.5">
         <div class="flex items-center gap-2.5">
           <BrandLogo size="sm" />
@@ -129,9 +129,9 @@ function isActive(path: string) {
     </header>
 
     <!-- Main Content Area -->
-    <main class="min-h-[calc(100dvh-2.25rem)] pb-24 pt-14 lg:mr-64 lg:pb-8 lg:pt-0">
+    <main class="min-h-[calc(100dvh-2.25rem)] pb-24 pt-14 lg:mr-64 lg:pb-8 lg:pt-0 print:min-h-0 print:m-0 print:p-0">
       <!-- Classic Breadcrumb Strip -->
-      <div class="border-b border-[#c5d4e8] dark:border-slate-800 bg-[#f6f9fd] dark:bg-[#0f1828] px-4 py-2 sm:px-6 lg:px-8">
+      <div class="border-b border-[#c5d4e8] dark:border-slate-800 bg-[#f6f9fd] dark:bg-[#0f1828] px-4 py-2 sm:px-6 lg:px-8 print:hidden">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 text-xs font-semibold text-[#4a627d] dark:text-slate-400">
           <div class="flex items-center gap-1.5 min-w-0">
             <NuxtLink to="/dashboard" class="hover:text-[#14335c] dark:hover:text-white transition">داشبورد</NuxtLink>
@@ -149,13 +149,13 @@ function isActive(path: string) {
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 lg:p-6">
+      <div class="p-4 sm:p-5 lg:p-6 print:p-0">
         <slot />
       </div>
     </main>
 
     <!-- Classic Mobile Bottom Bar -->
-    <nav class="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-1 overflow-x-auto border border-[#8ab0dc] dark:border-slate-700 bg-[#eef4fb]/95 dark:bg-[#0f1828]/95 p-1 shadow-lg rounded-[4px] lg:hidden">
+    <nav class="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-1 overflow-x-auto border border-[#8ab0dc] dark:border-slate-700 bg-[#eef4fb]/95 dark:bg-[#0f1828]/95 p-1 shadow-lg rounded-[4px] lg:hidden print:hidden">
       <NuxtLink
         v-for="item in navItems"
         :key="item.to"

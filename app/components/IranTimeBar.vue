@@ -54,7 +54,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="fixed inset-x-0 top-0 z-[60] flex h-9 items-center justify-center border-b border-[#1d4273] bg-gradient-to-b from-[#5d8fd0] via-[#3c70b4] to-[#295896] dark:from-[#1b3356] dark:via-[#152845] dark:to-[#0f1e35] px-4 text-white shadow-xs [contain:strict] [isolation:isolate]">
+  <div class="fixed inset-x-0 top-0 z-[60] flex h-9 items-center justify-center border-b border-[#1d4273] bg-gradient-to-b from-[#5d8fd0] via-[#3c70b4] to-[#295896] dark:from-[#1b3356] dark:via-[#152845] dark:to-[#0f1e35] px-4 text-white shadow-xs [contain:strict] [isolation:isolate] print:hidden">
     <div class="flex w-full max-w-7xl items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2 font-bold text-white">
         <span class="inline-flex h-2 w-2 rounded-full bg-amber-300 ring-2 ring-white/30" />

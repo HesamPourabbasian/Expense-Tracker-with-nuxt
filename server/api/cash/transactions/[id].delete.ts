@@ -1,4 +1,5 @@
 import prisma from '~~/server/utils/prisma'
+import { handleLinkedTransactionDeleted } from '~~/server/utils/debt'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -14,19 +15,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: 'Transaction not found' })
     }
 
-    await tx.debt.updateMany({
-      where: {
-        cashTransactionId: id,
-        userId: user.id
-      },
-      data: {
-        status: 'pending',
-        cashTransactionId: null,
-        bankAccountId: null,
-        isCash: false,
-        paymentDate: null
-      }
-    })
+    await handleLinkedTransactionDeleted(tx, user.id, 'cashTransactionId', [id])
 
     await tx.cashTransaction.delete({ where: { id } })
     return { success: true }

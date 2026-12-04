@@ -1,4 +1,5 @@
 import prisma from '~~/server/utils/prisma'
+import { DEBT_WITH_PAYMENTS_INCLUDE } from '~~/server/utils/debt'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -12,11 +13,7 @@ export default defineEventHandler(async (event) => {
 
   const debts = await prisma.debt.findMany({
     where,
-    include: {
-      bankAccount: {
-        select: { id: true, name: true, icon: true }
-      }
-    },
+    include: DEBT_WITH_PAYMENTS_INCLUDE,
     orderBy: { date: 'desc' }
   })
 

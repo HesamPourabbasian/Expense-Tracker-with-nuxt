@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
         id: true,
         person: true,
         amount: true,
+        paidAmount: true,
         type: true,
         status: true,
         date: true

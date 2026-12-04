@@ -6,6 +6,7 @@ import { calculateCryptoPortfolio } from '~~/server/utils/crypto'
 import { fetchTgjuCurrent, parseTgjuEntry, resolveTgjuCryptos } from '~~/server/utils/tgju'
 import { buildUserCategoryMap } from '~~/server/utils/categories'
 import { getPhysicalAssetDef } from '#shared/utils/physicalAssets'
+import { getDebtRemainingAmount } from '#shared/utils/debt'
 
 const JALALI_MONTHS = [
   'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -62,7 +63,7 @@ export default defineEventHandler(async (event) => {
     }),
     prisma.debt.findMany({
       where: { userId: user.id, status: 'pending' },
-      select: { type: true, amount: true }
+      select: { type: true, amount: true, paidAmount: true, status: true }
     }),
     prisma.cryptoTrade.findMany({
       where: { userId: user.id },
@@ -114,8 +115,8 @@ export default defineEventHandler(async (event) => {
   // 1. Net Worth Calculation
   const bankTotal = bankAccounts.reduce((sum, acc) => sum + calculateAccountBalance(allBankTxForNetWorth, acc.id), 0)
   const cashTotal = calculateCashBalance(allCashTxForNetWorth)
-  const owedToMe = debts.filter(d => d.type === 'OWED_TO_ME').reduce((s, d) => s + d.amount, 0)
-  const iOwe = debts.filter(d => d.type === 'I_OWE').reduce((s, d) => s + d.amount, 0)
+  const owedToMe = debts.filter(d => d.type === 'OWED_TO_ME').reduce((s, d) => s + getDebtRemainingAmount(d), 0)
+  const iOwe = debts.filter(d => d.type === 'I_OWE').reduce((s, d) => s + getDebtRemainingAmount(d), 0)
 
   let cryptoTotal = 0
   const { grouped } = calculateCryptoPortfolio(cryptoTrades)

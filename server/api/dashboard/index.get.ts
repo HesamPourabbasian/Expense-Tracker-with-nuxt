@@ -2,6 +2,7 @@ import prisma from '~~/server/utils/prisma'
 import moment from 'jalali-moment'
 import { calculateAccountBalance } from '~~/server/utils/account'
 import { calculateCashBalance } from '#shared/utils/balance'
+import { getDebtRemainingAmount } from '#shared/utils/debt'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -52,7 +53,7 @@ export default defineEventHandler(async (event) => {
     }),
     prisma.debt.findMany({
       where: { userId: user.id, status: 'pending' },
-      select: { type: true, amount: true, status: true }
+      select: { type: true, amount: true, paidAmount: true, status: true }
     })
   ])
 
@@ -88,11 +89,11 @@ export default defineEventHandler(async (event) => {
 
   const debtsIOwe = debts
     .filter(d => d.type === 'I_OWE' && d.status === 'pending')
-    .reduce((acc, d) => acc + d.amount, 0)
+    .reduce((acc, d) => acc + getDebtRemainingAmount(d), 0)
 
   const debtsOwedToMe = debts
     .filter(d => d.type === 'OWED_TO_ME' && d.status === 'pending')
-    .reduce((acc, d) => acc + d.amount, 0)
+    .reduce((acc, d) => acc + getDebtRemainingAmount(d), 0)
 
   return {
     bankAccounts,

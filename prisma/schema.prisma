@@ -27,6 +27,7 @@ model User {
   savingsGoals          SavingsGoal[]
   physicalAssets        PhysicalAsset[]
   transactionCategories TransactionCategory[]
+  debtPayments          DebtPayment[]
 }
 
 model Session {
@@ -54,6 +55,7 @@ model BankAccount {
   transfersFrom  Transaction[]          @relation("SourceTransfers")
   transfersTo    Transaction[]          @relation("DestinationTransfers")
   debts          Debt[]
+  debtPayments   DebtPayment[]
   recurringItems RecurringTransaction[]
 
   @@index([userId])
@@ -80,6 +82,7 @@ model Transaction {
   sourceAccount      BankAccount? @relation("SourceTransfers", fields: [sourceAccountId], references: [id], onDelete: Cascade)
   destinationAccount BankAccount? @relation("DestinationTransfers", fields: [destinationAccountId], references: [id], onDelete: Cascade)
   debt               Debt?
+  debtPayment        DebtPayment?
 
   @@index([userId])
   @@index([bankAccountId])
@@ -99,8 +102,9 @@ model CashTransaction {
   date        DateTime
   createdAt   DateTime @default(now())
 
-  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  debt Debt?
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  debt        Debt?
+  debtPayment DebtPayment?
 
   @@index([userId])
   @@index([date])
@@ -111,6 +115,7 @@ model Debt {
   userId            Int
   person            String
   amount            Float
+  paidAmount        Float            @default(0)
   type              String
   description       String?
   status            String           @default("pending")
@@ -127,7 +132,34 @@ model Debt {
   bankAccount     BankAccount?     @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
   transaction     Transaction?     @relation(fields: [transactionId], references: [id], onDelete: SetNull)
   cashTransaction CashTransaction? @relation(fields: [cashTransactionId], references: [id], onDelete: SetNull)
+  payments        DebtPayment[]
 
+  @@index([userId])
+  @@index([bankAccountId])
+  @@index([transactionId])
+  @@index([cashTransactionId])
+}
+
+model DebtPayment {
+  id                Int              @id @default(autoincrement())
+  debtId            Int
+  userId            Int
+  amount            Float
+  paymentDate       DateTime
+  note              String?
+  bankAccountId     Int?
+  isCash            Boolean          @default(false)
+  transactionId     Int?             @unique
+  cashTransactionId Int?             @unique
+  createdAt         DateTime         @default(now())
+
+  debt            Debt             @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankAccount     BankAccount?     @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  transaction     Transaction?     @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  cashTransaction CashTransaction? @relation(fields: [cashTransactionId], references: [id], onDelete: SetNull)
+
+  @@index([debtId])
   @@index([userId])
   @@index([bankAccountId])
   @@index([transactionId])

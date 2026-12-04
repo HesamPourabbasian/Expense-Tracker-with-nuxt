@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import moment from 'jalali-moment'
 import type { CalendarEvent, CalendarEventCategory, CalendarMonthResponse } from '~/types'
+import { getDebtRemainingAmount } from '#shared/utils/debt'
 import {
   EVENT_CATEGORY_META,
   JALALI_MONTH_NAMES,
@@ -441,7 +442,9 @@ function jumpToEventDay(dateStr: string) {
                   <span class="font-bold text-amber-900 dark:text-amber-200">
                     {{ debt.type === 'I_OWE' ? 'بدهی به' : 'طلب از' }} {{ debt.person }}
                   </span>
-                  <span class="money font-extrabold text-amber-800 dark:text-amber-300">{{ formatCurrency(debt.amount) }}</span>
+                  <span class="money font-extrabold text-amber-800 dark:text-amber-300">
+                    {{ formatCurrency(debt.status === 'pending' ? getDebtRemainingAmount(debt) : debt.amount) }}
+                  </span>
                 </div>
               </div>
             </div>

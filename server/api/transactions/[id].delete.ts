@@ -1,4 +1,5 @@
 import prisma from '~~/server/utils/prisma'
+import { handleLinkedTransactionDeleted } from '~~/server/utils/debt'
 import { parsePositiveIntId } from '~~/server/utils/validation'
 
 export default defineEventHandler(async (event) => {
@@ -15,19 +16,7 @@ export default defineEventHandler(async (event) => {
       ? [transaction.id, transaction.relatedTransactionId]
       : [transaction.id]
 
-    await tx.debt.updateMany({
-      where: {
-        transactionId: { in: idsToDelete },
-        userId: user.id
-      },
-      data: {
-        status: 'pending',
-        transactionId: null,
-        bankAccountId: null,
-        isCash: false,
-        paymentDate: null
-      }
-    })
+    await handleLinkedTransactionDeleted(tx, user.id, 'transactionId', idsToDelete)
 
     await tx.transaction.deleteMany({
       where: {

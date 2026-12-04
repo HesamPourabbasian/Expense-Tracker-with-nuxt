@@ -1,4 +1,11 @@
 import prisma from '~~/server/utils/prisma'
+import { DEBT_EPSILON, buildDebtTransactionDescription } from '#shared/utils/debt'
+import {
+  createDebtPaymentRecord,
+  deleteLinkedPaymentTransactions,
+  syncDebtSummaryFromPayments,
+  type DebtPaymentMethod
+} from '~~/server/utils/debt'
 import {
   parseOptionalText,
   parsePositiveAmount,
@@ -38,8 +45,9 @@ export default defineEventHandler(async (event) => {
     const existing = await tx.debt.findUnique({
       where: { id },
       include: {
-        transaction: true,
-        cashTransaction: true
+        payments: {
+          orderBy: [{ paymentDate: 'desc' }, { id: 'desc' }]
+        }
       }
     })
 
@@ -48,54 +56,176 @@ export default defineEventHandler(async (event) => {
     }
 
     const nextStatus = status !== undefined ? status : existing.status
-    const nextType = type !== undefined ? type : existing.type
+    const nextType = (type !== undefined ? type : existing.type) as 'I_OWE' | 'OWED_TO_ME'
     const nextAmount = parsedAmount !== undefined ? parsedAmount : existing.amount
     const nextPerson = parsedPerson !== undefined ? parsedPerson : existing.person
     const nextDescription = parsedDescription !== undefined ? parsedDescription : existing.description
     const nextDate = parsedDate !== undefined ? parsedDate : existing.date
     const nextPaymentDate = parsedPaymentDate !== undefined
-      ? parsedPaymentDate
+      ? (parsedPaymentDate || nextDate)
       : (existing.paymentDate || nextDate)
 
     const txType = nextType === 'I_OWE' ? 'expense' : 'income'
-    const baseNote = nextType === 'I_OWE' ? `پرداخت بدهی به ${nextPerson}` : `دریافت طلب از ${nextPerson}`
-    const txDescription = nextDescription ? `${baseNote} (${nextDescription})` : baseNote
 
-    let finalBankAccountId: number | null = existing.bankAccountId
-    let finalIsCash: boolean = existing.isCash
-    let finalTransactionId: number | null = existing.transactionId
-    let finalCashTransactionId: number | null = existing.cashTransactionId
-
-    // Case 1: Reverting from paid to pending
+    // Case 1: Reverting from paid to pending (clears all recorded payments and their transactions)
     if (existing.status === 'paid' && nextStatus === 'pending') {
-      if (existing.transactionId) {
-        await tx.transaction.deleteMany({
-          where: { id: existing.transactionId, userId: user.id }
-        })
-      }
-      if (existing.cashTransactionId) {
-        await tx.cashTransaction.deleteMany({
-          where: { id: existing.cashTransactionId, userId: user.id }
-        })
-      }
-      finalBankAccountId = null
-      finalIsCash = false
-      finalTransactionId = null
-      finalCashTransactionId = null
-    }
-    // Case 2: Paying from pending to paid
-    else if (existing.status === 'pending' && nextStatus === 'paid') {
-      const method = paymentMethod || (bankAccountId ? 'bank' : 'cash')
-      if (method === 'bank') {
-        const targetBankAccountId = Number(bankAccountId || existing.bankAccountId)
-        if (!Number.isInteger(targetBankAccountId) || targetBankAccountId <= 0) {
-          throw createError({ statusCode: 400, statusMessage: 'لطفاً حساب بانکی را انتخاب کنید' })
+      await deleteLinkedPaymentTransactions(tx, user.id, [
+        { transactionId: existing.transactionId, cashTransactionId: existing.cashTransactionId },
+        ...existing.payments
+      ])
+      await tx.debtPayment.deleteMany({
+        where: { debtId: id, userId: user.id }
+      })
+
+      await tx.debt.update({
+        where: { id },
+        data: {
+          person: nextPerson,
+          amount: nextAmount,
+          paidAmount: 0,
+          type: nextType,
+          description: nextDescription,
+          status: 'pending',
+          date: nextDate,
+          paymentDate: null,
+          bankAccountId: null,
+          isCash: false,
+          transactionId: null,
+          cashTransactionId: null
         }
-        const account = await tx.bankAccount.findUnique({ where: { id: targetBankAccountId } })
-        if (!account || account.userId !== user.id) {
-          throw createError({ statusCode: 404, statusMessage: 'حساب بانکی یافت نشد' })
+      })
+
+      return await syncDebtSummaryFromPayments(tx, id, user.id)
+    }
+
+    // For all other cases, total amount cannot drop below already-paid amount (except single-payment paid edit)
+    const isSinglePaidEdit = existing.status === 'paid' && nextStatus === 'paid' && existing.payments.length <= 1
+    if (!isSinglePaidEdit && nextAmount < existing.paidAmount - DEBT_EPSILON) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'مبلغ کل تعهد نمی‌تواند کمتر از مبلغی باشد که تاکنون پرداخت/دریافت شده است'
+      })
+    }
+
+    // Keep transaction type in sync if debt type changed (I_OWE <-> OWED_TO_ME)
+    if (nextType !== existing.type && existing.payments.length > 0) {
+      const txIds = existing.payments.map(p => p.transactionId).filter((tid): tid is number => typeof tid === 'number')
+      const cashTxIds = existing.payments.map(p => p.cashTransactionId).filter((cid): cid is number => typeof cid === 'number')
+      if (txIds.length > 0) {
+        await tx.transaction.updateMany({
+          where: { id: { in: txIds }, userId: user.id },
+          data: { type: txType }
+        })
+      }
+      if (cashTxIds.length > 0) {
+        await tx.cashTransaction.updateMany({
+          where: { id: { in: cashTxIds }, userId: user.id },
+          data: { type: txType }
+        })
+      }
+    }
+
+    await tx.debt.update({
+      where: { id },
+      data: {
+        person: nextPerson,
+        amount: nextAmount,
+        type: nextType,
+        description: nextDescription,
+        date: nextDate
+      }
+    })
+
+    // Case 2: Staying pending (with optional existing partial payments)
+    if (existing.status === 'pending' && nextStatus === 'pending') {
+      return await syncDebtSummaryFromPayments(tx, id, user.id)
+    }
+
+    // Case 3: Paying remaining balance from pending -> paid
+    if (existing.status === 'pending' && nextStatus === 'paid') {
+      const remaining = Math.max(0, nextAmount - existing.paidAmount)
+      if (remaining > DEBT_EPSILON) {
+        const method = (paymentMethod || (bankAccountId ? 'bank' : 'cash')) as DebtPaymentMethod
+        if (!['bank', 'cash', 'none'].includes(method)) {
+          throw createError({ statusCode: 400, statusMessage: 'روش پرداخت نامعتبر است' })
         }
 
+        await createDebtPaymentRecord(tx, {
+          userId: user.id,
+          debt: {
+            id,
+            person: nextPerson,
+            type: nextType,
+            amount: nextAmount,
+            description: nextDescription
+          },
+          amount: remaining,
+          paymentMethod: method,
+          bankAccountId: method === 'bank' ? Number(bankAccountId || existing.bankAccountId) : null,
+          paymentDate: nextPaymentDate,
+          note: nextDescription,
+          isPartial: existing.paidAmount > DEBT_EPSILON
+        })
+      }
+
+      return await syncDebtSummaryFromPayments(tx, id, user.id)
+    }
+
+    // Case 4: Already paid and staying paid
+    if (existing.payments.length > 1) {
+      // Multi-installment debt: amount/metadata updated above; sync recalculates status if amount increased
+      return await syncDebtSummaryFromPayments(tx, id, user.id)
+    }
+
+    // Single-payment (or legacy 0-payment) paid debt: keep payment & transaction synced
+    const singlePayment = existing.payments[0]
+    const inferredExistingMethod: DebtPaymentMethod = singlePayment
+      ? (singlePayment.isCash ? 'cash' : (singlePayment.bankAccountId ? 'bank' : 'none'))
+      : (existing.isCash ? 'cash' : (existing.bankAccountId ? 'bank' : 'none'))
+    const targetMethod = (paymentMethod || (bankAccountId !== undefined ? (bankAccountId ? 'bank' : 'cash') : inferredExistingMethod)) as DebtPaymentMethod
+
+    if (!['bank', 'cash', 'none'].includes(targetMethod)) {
+      throw createError({ statusCode: 400, statusMessage: 'روش پرداخت نامعتبر است' })
+    }
+
+    const txDescription = buildDebtTransactionDescription(nextType, nextPerson, false, nextDescription)
+    const existingTxId = singlePayment?.transactionId ?? existing.transactionId
+    const existingCashTxId = singlePayment?.cashTransactionId ?? existing.cashTransactionId
+
+    let finalBankAccountId: number | null = null
+    let finalIsCash = false
+    let finalTransactionId: number | null = null
+    let finalCashTransactionId: number | null = null
+
+    if (targetMethod === 'bank') {
+      const targetBankAccountId = Number(
+        bankAccountId !== undefined ? bankAccountId : (singlePayment?.bankAccountId ?? existing.bankAccountId)
+      )
+      if (!Number.isInteger(targetBankAccountId) || targetBankAccountId <= 0) {
+        throw createError({ statusCode: 400, statusMessage: 'لطفاً حساب بانکی معتبر انتخاب کنید' })
+      }
+      const account = await tx.bankAccount.findUnique({ where: { id: targetBankAccountId } })
+      if (!account || account.userId !== user.id) {
+        throw createError({ statusCode: 404, statusMessage: 'حساب بانکی یافت نشد' })
+      }
+
+      if (existingCashTxId) {
+        await tx.cashTransaction.deleteMany({ where: { id: existingCashTxId, userId: user.id } })
+      }
+
+      if (existingTxId) {
+        await tx.transaction.update({
+          where: { id: existingTxId },
+          data: {
+            bankAccountId: targetBankAccountId,
+            type: txType,
+            amount: nextAmount,
+            description: txDescription,
+            date: nextPaymentDate
+          }
+        })
+        finalTransactionId = existingTxId
+      } else {
         const newTx = await tx.transaction.create({
           data: {
             userId: user.id,
@@ -103,13 +233,28 @@ export default defineEventHandler(async (event) => {
             type: txType,
             amount: nextAmount,
             description: txDescription,
-            date: nextPaymentDate || nextDate
+            date: nextPaymentDate
           }
         })
-        finalBankAccountId = targetBankAccountId
-        finalIsCash = false
         finalTransactionId = newTx.id
-        finalCashTransactionId = null
+      }
+      finalBankAccountId = targetBankAccountId
+    } else if (targetMethod === 'cash') {
+      if (existingTxId) {
+        await tx.transaction.deleteMany({ where: { id: existingTxId, userId: user.id } })
+      }
+
+      if (existingCashTxId) {
+        await tx.cashTransaction.update({
+          where: { id: existingCashTxId },
+          data: {
+            type: txType,
+            amount: nextAmount,
+            description: txDescription,
+            date: nextPaymentDate
+          }
+        })
+        finalCashTransactionId = existingCashTxId
       } else {
         const newCashTx = await tx.cashTransaction.create({
           data: {
@@ -117,144 +262,47 @@ export default defineEventHandler(async (event) => {
             type: txType,
             amount: nextAmount,
             description: txDescription,
-            date: nextPaymentDate || nextDate
+            date: nextPaymentDate
           }
         })
-        finalBankAccountId = null
-        finalIsCash = true
-        finalTransactionId = null
         finalCashTransactionId = newCashTx.id
       }
-    }
-    // Case 3: Already paid and staying paid (updating details, amount, or switching account)
-    else if (existing.status === 'paid' && nextStatus === 'paid') {
-      const targetMethod = paymentMethod || (bankAccountId !== undefined ? (bankAccountId ? 'bank' : 'cash') : (existing.isCash ? 'cash' : 'bank'))
-
-      if (targetMethod === 'bank') {
-        const targetBankAccountId = Number(bankAccountId !== undefined ? bankAccountId : existing.bankAccountId)
-        if (!Number.isInteger(targetBankAccountId) || targetBankAccountId <= 0) {
-          throw createError({ statusCode: 400, statusMessage: 'لطفاً حساب بانکی معتبر انتخاب کنید' })
-        }
-        const account = await tx.bankAccount.findUnique({ where: { id: targetBankAccountId } })
-        if (!account || account.userId !== user.id) {
-          throw createError({ statusCode: 404, statusMessage: 'حساب بانکی یافت نشد' })
-        }
-
-        // If previously cash, remove cash transaction and create bank transaction
-        if (existing.cashTransactionId) {
-          await tx.cashTransaction.deleteMany({
-            where: { id: existing.cashTransactionId, userId: user.id }
-          })
-          const newTx = await tx.transaction.create({
-            data: {
-              userId: user.id,
-              bankAccountId: targetBankAccountId,
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalTransactionId = newTx.id
-          finalCashTransactionId = null
-        } else if (existing.transactionId) {
-          // Update existing bank transaction
-          await tx.transaction.update({
-            where: { id: existing.transactionId },
-            data: {
-              bankAccountId: targetBankAccountId,
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalTransactionId = existing.transactionId
-        } else {
-          // Missing transaction, recreate
-          const newTx = await tx.transaction.create({
-            data: {
-              userId: user.id,
-              bankAccountId: targetBankAccountId,
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalTransactionId = newTx.id
-        }
-
-        finalBankAccountId = targetBankAccountId
-        finalIsCash = false
-      } else {
-        // Target is cash
-        if (existing.transactionId) {
-          await tx.transaction.deleteMany({
-            where: { id: existing.transactionId, userId: user.id }
-          })
-          const newCashTx = await tx.cashTransaction.create({
-            data: {
-              userId: user.id,
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalTransactionId = null
-          finalCashTransactionId = newCashTx.id
-        } else if (existing.cashTransactionId) {
-          await tx.cashTransaction.update({
-            where: { id: existing.cashTransactionId },
-            data: {
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalCashTransactionId = existing.cashTransactionId
-        } else {
-          const newCashTx = await tx.cashTransaction.create({
-            data: {
-              userId: user.id,
-              type: txType,
-              amount: nextAmount,
-              description: txDescription,
-              date: nextPaymentDate || nextDate
-            }
-          })
-          finalCashTransactionId = newCashTx.id
-        }
-
-        finalBankAccountId = null
-        finalIsCash = true
-      }
+      finalIsCash = true
+    } else {
+      await deleteLinkedPaymentTransactions(tx, user.id, [
+        { transactionId: existingTxId, cashTransactionId: existingCashTxId }
+      ])
     }
 
-    const updated = await tx.debt.update({
-      where: { id },
-      data: {
-        person: nextPerson,
-        amount: nextAmount,
-        type: nextType,
-        description: nextDescription,
-        status: nextStatus,
-        date: nextDate,
-        paymentDate: nextStatus === 'paid' ? (nextPaymentDate || nextDate) : null,
-        bankAccountId: finalBankAccountId,
-        isCash: finalIsCash,
-        transactionId: finalTransactionId,
-        cashTransactionId: finalCashTransactionId
-      },
-      include: {
-        bankAccount: {
-          select: { id: true, name: true, icon: true }
+    if (singlePayment) {
+      await tx.debtPayment.update({
+        where: { id: singlePayment.id },
+        data: {
+          amount: nextAmount,
+          paymentDate: nextPaymentDate,
+          note: nextDescription,
+          bankAccountId: finalBankAccountId,
+          isCash: finalIsCash,
+          transactionId: finalTransactionId,
+          cashTransactionId: finalCashTransactionId
         }
-      }
-    })
+      })
+    } else {
+      await tx.debtPayment.create({
+        data: {
+          debtId: id,
+          userId: user.id,
+          amount: nextAmount,
+          paymentDate: nextPaymentDate,
+          note: nextDescription,
+          bankAccountId: finalBankAccountId,
+          isCash: finalIsCash,
+          transactionId: finalTransactionId,
+          cashTransactionId: finalCashTransactionId
+        }
+      })
+    }
 
-    return updated
+    return await syncDebtSummaryFromPayments(tx, id, user.id)
   })
 })

@@ -1,6 +1,7 @@
 import prisma from '~~/server/utils/prisma'
 import { getAccountCurrentBalance } from '~~/server/utils/account'
 import { resolveUserCategorySlug } from '~~/server/utils/categories'
+import { handleLinkedTransactionUpdated } from '~~/server/utils/debt'
 import {
   parseOptionalText,
   parsePositiveAmount,
@@ -178,10 +179,10 @@ export default defineEventHandler(async (event) => {
       }
     })
 
-    if (numAmount !== undefined) {
-      await tx.debt.updateMany({
-        where: { transactionId: id, userId: user.id },
-        data: { amount: numAmount }
+    if (numAmount !== undefined || parsedDate) {
+      await handleLinkedTransactionUpdated(tx, user.id, 'transactionId', id, {
+        amount: numAmount,
+        date: parsedDate
       })
     }
 

@@ -1,4 +1,11 @@
 import prisma from '~~/server/utils/prisma'
+import { DEBT_EPSILON } from '#shared/utils/debt'
+import {
+  DEBT_WITH_PAYMENTS_INCLUDE,
+  createDebtPaymentRecord,
+  syncDebtSummaryFromPayments,
+  type DebtPaymentMethod
+} from '~~/server/utils/debt'
 import {
   parseOptionalText,
   parsePositiveAmount,
@@ -10,7 +17,7 @@ import {
 export default defineEventHandler(async (event) => {
   const user = event.context.user
   const body = await readBody(event)
-  const { type, status, paymentMethod, bankAccountId, paymentDate } = body
+  const { type, status, paymentMethod, bankAccountId, paymentDate, initialPaidAmount, paymentNote } = body
 
   const person = parseRequiredText(body?.person, 120, 'نام طرف حساب الزامی است', 'نام طرف حساب نباید بیشتر از ۱۲۰ کاراکتر باشد')
   if (!['I_OWE', 'OWED_TO_ME'].includes(type)) {
@@ -20,15 +27,32 @@ export default defineEventHandler(async (event) => {
   const amount = parsePositiveAmount(body?.amount, 'Amount must be a positive finite number')
   const parsedDate = parseValidDate(body?.date, 'تاریخ بدهی یا طلب نامعتبر است')
   const description = parseOptionalText(body?.description, 500, 'توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد')
+  const parsedPaymentNote = parseOptionalText(paymentNote, 500, 'یادداشت پرداخت نباید بیشتر از ۵۰۰ کاراکتر باشد')
 
   const isPaid = status === 'paid'
+  const isPartial = status === 'partial'
+  const hasInitialPayment = isPaid || isPartial
+
+  let resolvedPaymentAmount = 0
+  if (isPaid) {
+    resolvedPaymentAmount = amount
+  } else if (isPartial) {
+    resolvedPaymentAmount = parsePositiveAmount(initialPaidAmount, 'مبلغ پرداخت‌شده اولیه باید عددی مثبت باشد')
+    if (resolvedPaymentAmount > amount + DEBT_EPSILON) {
+      throw createError({ statusCode: 400, statusMessage: 'مبلغ پرداخت‌شده نمی‌تواند بیشتر از مبلغ کل تعهد باشد' })
+    }
+    if (Math.abs(amount - resolvedPaymentAmount) <= DEBT_EPSILON) {
+      resolvedPaymentAmount = amount
+    }
+  }
+
   const resolvedPaymentDate = paymentDate
     ? parseValidDate(paymentDate, 'تاریخ تسویه نامعتبر است')
     : parsedDate
 
-  if (isPaid) {
-    if (!paymentMethod || !['bank', 'cash'].includes(paymentMethod)) {
-      throw createError({ statusCode: 400, statusMessage: 'لطفاً روش پرداخت (حساب بانکی یا نقدی) را مشخص کنید' })
+  if (hasInitialPayment) {
+    if (!paymentMethod || !['bank', 'cash', 'none'].includes(paymentMethod)) {
+      throw createError({ statusCode: 400, statusMessage: 'لطفاً روش پرداخت معتبر را انتخاب کنید' })
     }
     if (paymentMethod === 'bank') {
       parsePositiveIntId(bankAccountId, 'لطفاً حساب بانکی معتبر را انتخاب کنید')
@@ -36,69 +60,38 @@ export default defineEventHandler(async (event) => {
   }
 
   return await prisma.$transaction(async (tx) => {
-    let createdTransactionId: number | null = null
-    let createdCashTransactionId: number | null = null
-    let targetBankAccountId: number | null = null
-
-    if (isPaid) {
-      const txType = type === 'I_OWE' ? 'expense' : 'income'
-      const baseNote = type === 'I_OWE' ? `پرداخت بدهی به ${person}` : `دریافت طلب از ${person}`
-      const txDescription = description ? `${baseNote} (${description})` : baseNote
-
-      if (paymentMethod === 'bank') {
-        targetBankAccountId = Number(bankAccountId)
-        const account = await tx.bankAccount.findUnique({ where: { id: targetBankAccountId } })
-        if (!account || account.userId !== user.id) {
-          throw createError({ statusCode: 404, statusMessage: 'حساب بانکی یافت نشد' })
-        }
-
-        const newTx = await tx.transaction.create({
-          data: {
-            userId: user.id,
-            bankAccountId: targetBankAccountId,
-            type: txType,
-            amount,
-            description: txDescription,
-            date: resolvedPaymentDate
-          }
-        })
-        createdTransactionId = newTx.id
-      } else if (paymentMethod === 'cash') {
-        const newCashTx = await tx.cashTransaction.create({
-          data: {
-            userId: user.id,
-            type: txType,
-            amount,
-            description: txDescription,
-            date: resolvedPaymentDate
-          }
-        })
-        createdCashTransactionId = newCashTx.id
-      }
-    }
-
     const debt = await tx.debt.create({
       data: {
         userId: user.id,
         person,
         amount,
+        paidAmount: 0,
         type,
         description,
-        status: isPaid ? 'paid' : 'pending',
+        status: 'pending',
         date: parsedDate,
-        paymentDate: isPaid ? resolvedPaymentDate : null,
-        bankAccountId: targetBankAccountId,
-        isCash: isPaid && paymentMethod === 'cash',
-        transactionId: createdTransactionId,
-        cashTransactionId: createdCashTransactionId
+        paymentDate: null
       },
-      include: {
-        bankAccount: {
-          select: { id: true, name: true, icon: true }
-        }
-      }
+      include: DEBT_WITH_PAYMENTS_INCLUDE
     })
 
-    return debt
+    if (!hasInitialPayment) {
+      return debt
+    }
+
+    const partialPayment = resolvedPaymentAmount < amount - DEBT_EPSILON
+
+    await createDebtPaymentRecord(tx, {
+      userId: user.id,
+      debt,
+      amount: resolvedPaymentAmount,
+      paymentMethod: paymentMethod as DebtPaymentMethod,
+      bankAccountId: paymentMethod === 'bank' ? Number(bankAccountId) : null,
+      paymentDate: resolvedPaymentDate,
+      note: parsedPaymentNote ?? description,
+      isPartial: partialPayment
+    })
+
+    return await syncDebtSummaryFromPayments(tx, debt.id, user.id)
   })
 })

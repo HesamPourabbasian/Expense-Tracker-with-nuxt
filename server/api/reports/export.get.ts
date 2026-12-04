@@ -18,10 +18,16 @@ export default defineEventHandler(async (event) => {
   const source = typeof query.source === 'string' ? query.source : 'all'
   const fromDate = typeof query.fromDate === 'string' && query.fromDate ? new Date(query.fromDate) : null
   const toDate = typeof query.toDate === 'string' && query.toDate ? new Date(query.toDate) : null
+  const minAmount = query.minAmount !== undefined && query.minAmount !== '' ? Number(query.minAmount) : null
+  const maxAmount = query.maxAmount !== undefined && query.maxAmount !== '' ? Number(query.maxAmount) : null
 
   const dateFilter: Record<string, Date> = {}
   if (fromDate && !Number.isNaN(fromDate.getTime())) dateFilter.gte = fromDate
   if (toDate && !Number.isNaN(toDate.getTime())) dateFilter.lte = toDate
+
+  const amountFilter: Record<string, number> = {}
+  if (minAmount !== null && Number.isFinite(minAmount)) amountFilter.gte = minAmount
+  if (maxAmount !== null && Number.isFinite(maxAmount)) amountFilter.lte = maxAmount
 
   const [bankRows, cashRows] = await Promise.all([
     source === 'cash'
@@ -32,6 +38,7 @@ export default defineEventHandler(async (event) => {
             ...(type && { type }),
             ...(category && { category }),
             ...(Object.keys(dateFilter).length && { date: dateFilter }),
+            ...(Object.keys(amountFilter).length && { amount: amountFilter }),
             ...(q && { description: { contains: q, mode: 'insensitive' } })
           },
           include: { bankAccount: { select: { name: true } } },
@@ -46,6 +53,7 @@ export default defineEventHandler(async (event) => {
             ...(type && { type }),
             ...(category && { category }),
             ...(Object.keys(dateFilter).length && { date: dateFilter }),
+            ...(Object.keys(amountFilter).length && { amount: amountFilter }),
             ...(q && { description: { contains: q, mode: 'insensitive' } })
           },
           orderBy: { date: 'desc' },

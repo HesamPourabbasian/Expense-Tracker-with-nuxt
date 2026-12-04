@@ -18,7 +18,11 @@ export default defineEventHandler(async (event) => {
     prisma.bankAccount.findMany({ where: { userId: user.id }, orderBy: { id: 'asc' } }),
     prisma.transaction.findMany({ where: { userId: user.id }, orderBy: { date: 'desc' } }),
     prisma.cashTransaction.findMany({ where: { userId: user.id }, orderBy: { date: 'desc' } }),
-    prisma.debt.findMany({ where: { userId: user.id }, orderBy: { date: 'desc' } }),
+    prisma.debt.findMany({
+      where: { userId: user.id },
+      include: { payments: { orderBy: { paymentDate: 'desc' } } },
+      orderBy: { date: 'desc' }
+    }),
     prisma.cryptoTrade.findMany({ where: { userId: user.id }, orderBy: { date: 'desc' } }),
     prisma.calendarEvent.findMany({ where: { userId: user.id }, orderBy: { date: 'desc' } }),
     prisma.budget.findMany({ where: { userId: user.id }, orderBy: [{ year: 'desc' }, { month: 'desc' }] }),

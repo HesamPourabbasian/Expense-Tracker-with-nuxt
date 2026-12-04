@@ -70,11 +70,27 @@ export interface CashTransaction {
   createdAt: string
 }
 
+export interface DebtPayment {
+  id: number
+  debtId: number
+  userId: number
+  amount: number
+  paymentDate: string
+  note?: string | null
+  bankAccountId?: number | null
+  isCash: boolean
+  transactionId?: number | null
+  cashTransactionId?: number | null
+  createdAt: string
+  bankAccount?: { id: number; name: string; icon: string } | null
+}
+
 export interface Debt {
   id: number
   userId: number
   person: string
   amount: number
+  paidAmount: number
   type: 'I_OWE' | 'OWED_TO_ME'
   description: string | null
   status: 'pending' | 'paid'
@@ -87,6 +103,7 @@ export interface Debt {
   createdAt: string
   updatedAt: string
   bankAccount?: { id: number; name: string; icon: string } | null
+  payments?: DebtPayment[]
 }
 
 export interface DashboardData {
@@ -198,5 +215,5 @@ export interface CalendarEvent {
 
 export interface CalendarMonthResponse {
   events: CalendarEvent[]
-  debts: Pick<Debt, 'id' | 'person' | 'amount' | 'type' | 'status' | 'date'>[]
+  debts: Pick<Debt, 'id' | 'person' | 'amount' | 'paidAmount' | 'type' | 'status' | 'date'>[]
 }
