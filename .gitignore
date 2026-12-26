@@ -29,3 +29,6 @@ logs
 # Vercel & local DB dumps
 .vercel
 /backup*.sql
+
+# Local media files
+docs/kharjyar-promo.mp4
