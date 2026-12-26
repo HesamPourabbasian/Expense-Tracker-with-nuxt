@@ -8,6 +8,13 @@ const REGISTER_WINDOW_MS = 60 * 60 * 1000
 const MAX_REGISTER_PER_IP = 10
 
 export default defineEventHandler(async (event) => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_REGISTER !== 'true') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'ثبت‌نام عمومی غیرفعال است'
+    })
+  }
+
   const ip = getClientIp(event)
   consumeRateLimit(event, `register:ip:${ip}`, MAX_REGISTER_PER_IP, REGISTER_WINDOW_MS)
 

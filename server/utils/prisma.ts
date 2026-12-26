@@ -11,20 +11,17 @@ declare global {
 
 const connectionString = process.env.DATABASE_URL!
 
-if (process.env.NODE_ENV === 'production') {
-  const pool = new pg.Pool({ connectionString })
-  const adapter = new PrismaPg(pool)
-  prisma = new PrismaClient({ adapter })
-} else {
-  if (!global.__pgPool) {
-    global.__pgPool = new pg.Pool({ connectionString })
-  }
-  if (!global.__prisma) {
-    const adapter = new PrismaPg(global.__pgPool)
-    global.__prisma = new PrismaClient({ adapter })
-  }
-  prisma = global.__prisma
+if (!global.__pgPool) {
+  global.__pgPool = new pg.Pool({
+    connectionString,
+    max: process.env.NODE_ENV === 'production' ? 5 : 10
+  })
 }
+if (!global.__prisma) {
+  const adapter = new PrismaPg(global.__pgPool)
+  global.__prisma = new PrismaClient({ adapter })
+}
+prisma = global.__prisma
 
 export default prisma
 

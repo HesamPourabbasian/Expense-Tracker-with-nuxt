@@ -25,3 +25,7 @@ logs
 !.env.example
 
 /app/generated/prisma
+
+# Vercel & local DB dumps
+.vercel
+/backup*.sql
