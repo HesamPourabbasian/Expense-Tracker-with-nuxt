@@ -11,7 +11,22 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12+-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
+<br />
+
+**[🌐 ورود به نسخه آنلاین خرج‌یار](https://expense-tracker-with-nuxt.vercel.app/)**
+
 </div>
+
+---
+
+## 🌐 استفاده آنلاین (بدون نیاز به نصب)
+
+می‌توانید **خرج‌یار** را بدون هیچ‌گونه نصب یا راه‌اندازی لوکال، به‌صورت مستقیم و آنلاین از طریق مرورگر دسکتاپ یا موبایل استفاده کنید:
+
+- **آدرس نسخه آنلاین:** [expense-tracker-with-nuxt.vercel.app](https://expense-tracker-with-nuxt.vercel.app/)
+- **ثبت‌نام سریع:** از صفحه [ورود و ثبت‌نام](https://expense-tracker-with-nuxt.vercel.app/login) وارد تب **«ثبت‌نام کاربر جدید»** شوید و حساب شخصی خود را بسازید. داده‌های هر کاربر به‌صورت کامل از سایر کاربران مجزا نگهداری می‌شود.
+- **مناسب موبایل:** روی گوشی می‌توانید آدرس سایت را از منوی مرورگر با گزینه **Add to Home Screen** به صفحه اصلی اضافه کنید تا مثل یک اپلیکیشن در دسترس باشد.
+- **میزبانی:** مستقر روی **Vercel** با پایگاه‌داده **Neon PostgreSQL**.
 
 ---
 
@@ -266,6 +281,13 @@ npx prisma migrate deploy
 npm run build
 node .output/server/index.mjs
 ```
+
+### استقرار روی Vercel + Neon
+این مخزن برای استقرار روی **Vercel** به‌همراه دیتابیس **Neon PostgreSQL** آماده است. متغیرهای محیطی مورد نیاز در تولید:
+- `DATABASE_URL` (رشته اتصال pooled)
+- `DIRECT_URL` (اختیاری — برای اجرای مایگریشن‌ها؛ در غیر این صورت از `DATABASE_URL` استفاده می‌شود)
+- `NUXT_SESSION_SECRET` (رشته تصادفی حداقل ۳۲ کاراکتری)
+- `ALLOW_REGISTER` (`true` برای باز بودن ثبت‌نام عمومی، `false` برای بستن آن)
 
 ---
 
